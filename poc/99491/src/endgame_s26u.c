@@ -21,6 +21,7 @@
  * CVE99491_KSUD).
  */
 #define _GNU_SOURCE
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -41,7 +42,7 @@
 #define KREL_S26U_DEFAULT "6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLC-4k"
 #define KSU_PKG   "me.weishu.kernelsu"
 #define MODULE_SHA256 \
-    "0a45fdd0e95a3bbf7776a6e404dfd4d736590ed6ef9e3b817696802839215ec2"
+    "7e7d7b74e7b31752d1d72be70283a426074cde689797f9db5cbd298782ae3039"
 
 #define KSU_MAGIC1 0xdeadbeefU
 #define KSU_MAGIC2 0xcafebabeU
@@ -416,6 +417,34 @@ static const char *pick_file(const char *env, const char *dir,
 
 /* --------------------------------------------------------------- manager */
 
+static int manager_dir_ok(const char *dir, const char *pkg, char *apk,
+                          size_t apkcap)
+{
+    static const char *rel[] = {
+        "/lib/arm64/libksud.so",
+        "/lib/arm64-v8a/libksud.so",
+    };
+    char p[1024];
+
+    snprintf(p, sizeof(p), "%s/base.apk", dir);
+    if (access(p, R_OK) != 0)
+        return -1;
+    for (size_t i = 0; i < sizeof(rel) / sizeof(rel[0]); i++) {
+        char lp[1200];
+
+        snprintf(lp, sizeof(lp), "%s%s", dir, rel[i]);
+        if (access(lp, R_OK) == 0) {
+            snprintf(apk, apkcap, "%s", p);
+            return 0;
+        }
+    }
+    (void)pkg;
+    return -1;
+}
+
+/* Locate an installed manager package.  `pm path` can take several seconds
+ * when the system is loaded, so the /data/app scan is authoritative and
+ * `pm` is only a fallback. */
 static int find_manager_for_pkg(const char *pkg, char *apk, size_t apkcap,
                                 char *lib, size_t libcap, int *appid)
 {
@@ -424,38 +453,116 @@ static int find_manager_for_pkg(const char *pkg, char *apk, size_t apkcap,
                    (char *)pkg, NULL };
     char *line, *dir;
     struct stat st;
+    int app_uid = -1;
+    size_t plen = strlen(pkg);
+    char dpath[256];
     static const char *cand[] = {
         "/lib/arm64/libksud.so",
         "/lib/arm64-v8a/libksud.so",
     };
 
-    if (run_argv(av, out, sizeof(out), 8000) != 0)
-        return -1;
-    line = strstr(out, "package:");
-    if (!line)
-        return -1;
-    line += 8;
-    for (char *p = line; *p; p++) {
-        if (*p == '\n' || *p == '\r') {
-            *p = 0;
-            break;
+    apk[0] = 0;
+    {
+        DIR *d = opendir("/data/app");
+        struct dirent *e;
+
+        if (d) {
+            while ((e = readdir(d)) != NULL) {
+                char sub[1024];
+                struct stat dst;
+
+                if (e->d_name[0] == '.')
+                    continue;
+                if (strncmp(e->d_name, pkg, plen) == 0 &&
+                    e->d_name[plen] == '-') {
+                    snprintf(sub, sizeof(sub), "/data/app/%s", e->d_name);
+                    if (manager_dir_ok(sub, pkg, apk, apkcap) == 0)
+                        break;
+                } else {
+                    char s1[1024];
+                    DIR *d2;
+                    struct dirent *e2;
+
+                    snprintf(s1, sizeof(s1), "/data/app/%s", e->d_name);
+                    if (stat(s1, &dst) != 0 || !S_ISDIR(dst.st_mode))
+                        continue;
+                    d2 = opendir(s1);
+                    if (!d2)
+                        continue;
+                    while ((e2 = readdir(d2)) != NULL) {
+                        if (strncmp(e2->d_name, pkg, plen) == 0 &&
+                            e2->d_name[plen] == '-') {
+                            snprintf(sub, sizeof(sub), "%s/%s", s1,
+                                     e2->d_name);
+                            if (manager_dir_ok(sub, pkg, apk, apkcap) == 0)
+                                break;
+                            sub[0] = 0;
+                        }
+                    }
+                    closedir(d2);
+                    if (sub[0])
+                        break;
+                }
+            }
+            closedir(d);
         }
     }
-    if (strncmp(line, "/data/app/", 10) != 0)
-        return -1;
-    snprintf(apk, apkcap, "%s", line);
+    if (!apk[0]) {
+        int rr;
+
+        if (getenv("CVE99491_DBGMF"))
+            printf("[mfd] scan miss, pm fallback\n");
+        rr = run_argv(av, out, sizeof(out), 30000);
+        if (getenv("CVE99491_DBGMF"))
+            printf("[mfd] pm rc=%d out=%.140s\n", rr, out);
+        if (rr != 0)
+            return -1;
+        line = strstr(out, "package:");
+        if (!line)
+            return -1;
+        line += 8;
+        for (char *p = line; *p; p++) {
+            if (*p == '\n' || *p == '\r') {
+                *p = 0;
+                break;
+            }
+        }
+        if (strncmp(line, "/data/app/", 10) != 0)
+            return -1;
+        snprintf(apk, apkcap, "%s", line);
+    }
     if (stat(apk, &st) != 0)
         return -1;
-    *appid = (int)(st.st_uid % 100000u);
+    *appid = (int)(st.st_uid % 100000u); /* apk may be owned by system */
+    snprintf(dpath, sizeof(dpath), "/data/user/0/%s", pkg);
+    if (stat(dpath, &st) == 0)
+        app_uid = (int)(st.st_uid % 100000u);
+    else {
+        snprintf(dpath, sizeof(dpath), "/data/data/%s", pkg);
+        if (stat(dpath, &st) == 0)
+            app_uid = (int)(st.st_uid % 100000u);
+    }
+    if (app_uid > 0 && app_uid < 100000)
+        *appid = app_uid;
     snprintf(lib, libcap, "%s", apk);
     dir = strrchr(lib, '/');
     if (!dir)
         return -1;
     *dir = 0;
-    for (size_t i = 0; i < sizeof(cand) / sizeof(cand[0]); i++) {
-        snprintf(lib, libcap, "%s%s", dir, cand[i]);
-        if (access(lib, R_OK) == 0)
-            return 0;
+    {
+        char dirbuf[1024];
+
+        snprintf(dirbuf, sizeof(dirbuf), "%s", lib);
+        for (size_t i = 0; i < sizeof(cand) / sizeof(cand[0]); i++) {
+            int ac;
+
+            snprintf(lib, libcap, "%s%s", dirbuf, cand[i]);
+            ac = access(lib, R_OK);
+            if (getenv("CVE99491_DBGMF"))
+                printf("[mfd] apk=%s lib=%s access=%d\n", apk, lib, ac);
+            if (ac == 0)
+                return 0;
+        }
     }
     return -1;
 }
