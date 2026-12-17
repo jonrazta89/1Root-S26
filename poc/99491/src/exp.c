@@ -450,46 +450,54 @@ static void slide_cb(const unsigned char *p, size_t total, void *ctx)
 static unsigned long long leak_slide(int *ok)
 {
     unsigned char *raw = malloc(BUF_BYTES);
-    struct slide_ctx c = { 0, 0 };
-    int ft, fp;
+    struct slide_ctx c;
     unsigned long long slide = 0;
 
     *ok = 0;
     if (!raw)
         return 0;
     trace_events_on();
-    trace_clear();
-    ft = uhid_open();
-    fp = uhid_open();
-    if (ft < 0 || fp < 0) {
-        free(raw);
-        return 0;
-    }
-    wr(TR "/tracing_on", "1");
-    uhid_create(ft, "leak-touch", "pleak/touch", 0x1101,
-                rdesc_touch, sizeof(rdesc_touch));
-    pump_until_start(ft, now_ms() + 2000);
-    uhid_create(fp, "leak-pad", "pleak/pad", 0x1102,
-                rdesc_pad, sizeof(rdesc_pad));
-    pump_until_start(fp, now_ms() + 2000);
-    usleep(300000);
-    wr(TR "/tracing_on", "0");
-    for (int c2 = 0; c2 < ncpu(); c2++) {
-        long n = read_cpu(c2, raw, BUF_BYTES);
+    /* A freshly booted system is busy: the uhid probe can run late and the
+     * first trace window may see no input_dev allocation yet, so retry. */
+    for (int attempt = 0; attempt < 5 && !*ok; attempt++) {
+        int ft = uhid_open();
+        int fp = uhid_open();
 
-        if (n > 0)
-            trace_scan(raw, n, slide_cb, &c);
+        if (ft < 0 || fp < 0) {
+            if (ft >= 0)
+                close(ft);
+            if (fp >= 0)
+                close(fp);
+            break;
+        }
+        memset(&c, 0, sizeof(c));
+        trace_clear();
+        wr(TR "/tracing_on", "1");
+        uhid_create(ft, "leak-touch", "pleak/touch", 0x1101,
+                    rdesc_touch, sizeof(rdesc_touch));
+        pump_until_start(ft, now_ms() + 5000);
+        uhid_create(fp, "leak-pad", "pleak/pad", 0x1102,
+                    rdesc_pad, sizeof(rdesc_pad));
+        pump_until_start(fp, now_ms() + 5000);
+        usleep(300000);
+        wr(TR "/tracing_on", "0");
+        for (int c2 = 0; c2 < ncpu(); c2++) {
+            long n = read_cpu(c2, raw, BUF_BYTES);
+
+            if (n > 0)
+                trace_scan(raw, n, slide_cb, &c);
+        }
+        uhid_destroy(ft);
+        close(ft);
+        uhid_destroy(fp);
+        close(fp);
+        if (c.hits > 0) {
+            slide = c.site - SITE_SLIDE_INPUT;
+            *ok = (slide >= 0 && (slide & 0xffff) == 0);
+        }
+        printf("[ch] slide attempt %d hits=%d site=%#llx slide=%#llx ok=%d\n",
+               attempt, c.hits, c.site, slide, *ok);
     }
-    uhid_destroy(ft);
-    close(ft);
-    uhid_destroy(fp);
-    close(fp);
-    if (c.hits > 0) {
-        slide = c.site - SITE_SLIDE_INPUT;
-        *ok = (slide >= 0 && (slide & 0xffff) == 0);
-    }
-    printf("[ch] slide hits=%d site=%#llx slide=%#llx ok=%d\n", c.hits,
-           c.site, slide, *ok);
     free(raw);
     return slide;
 }
