@@ -12,7 +12,7 @@
 - **S26 Ultra (SM-S948)** · Android 17 · One UI 9.5 Beta 3 · `S948BXXU7ZZLC` — *Verified*
 - **S26+ (SM-S947)** · Android 17 · One UI 9.5 Beta 3 · `S947BXXU7ZZLC` — *Not verified*
 - **S26 (SM-S942)** · Android 17 · One UI 9.5 Beta 3 · `S942BXXU7ZZLC` — *Not verified*
-- **S26 FE (SM-S741)** · Android 17 · One UI 9.0 · `S741USQS4AZL3` — *Not verified (experimental)*
+- **S26 FE (SM-S741)** · Android 17 · One UI 9.0 · `S741USQS4AZL3` — *Verified*
 - **Galaxy S24+ (SM-S926)** · Android 17 · One UI 9.0 · `S926BXXSJEZK1` — *Not verified (experimental)*
 - **Galaxy A36 (SM-A366)** · Android 17 · One UI 9.0 · `A366EXXSDDZK4` — *Not verified (experimental)*
 - **Galaxy A55 (SM-A556E)** · Android 14 · `6.1.162-android14-11` — *Not verified (experimental)*
