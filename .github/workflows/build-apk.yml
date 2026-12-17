@@ -2,16 +2,21 @@ name: Build 1Root-S26 APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ '**' ]
     tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,7 +25,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -32,9 +37,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.3.1
+          # AGP 9.3.2 requires Gradle >= 9.5.0
+          gradle-version: '9.5.0'
 
-      - name: Build payload binary and stage assets
+      - name: Build exploit payload and stage assets
         working-directory: poc/99491/app
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
@@ -48,27 +54,36 @@ jobs:
           printf "sdk.dir=%s\n" "$ANDROID_HOME" > local.properties
           gradle clean assembleRelease --no-daemon --console=plain
 
-      - name: Prepare APK name
+      - name: Collect APK
         id: apk
         run: |
+          set -euo pipefail
           APK=$(ls poc/99491/app/build/outputs/apk/release/*.apk | head -1)
+          VER=$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' poc/99491/app/build.gradle.kts | head -1)
+          [ -n "$VER" ] || VER="dev"
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            VER="${GITHUB_REF#refs/tags/}"
-            OUT="1Root-S26-${VER}.apk"
+            OUT="1Root-S26-${GITHUB_REF#refs/tags/}.apk"
           else
-            OUT="1Root-S26.apk"
+            OUT="1Root-S26-${VER}.apk"
           fi
           cp "$APK" "$OUT"
+          sha256sum "$OUT" > "$OUT.sha256"
+          cat "$OUT.sha256"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 1Root-S26-apk
-          path: ${{ steps.apk.outputs.file }}
+          name: 1Root-S26-apk-${{ github.ref_name }}
+          path: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256
 
       - name: Attach APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ steps.apk.outputs.file }}
+          files: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256
