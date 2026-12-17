@@ -416,7 +416,7 @@ private fun RootScreen(
                 title = selectedProfile?.label ?: "Device profile",
                 subtitle = selectedProfile?.let { p ->
                     val buildTag = p.release.substringAfter("abogki", p.id).substringBefore("-4k").ifBlank { p.id }
-                    val match = if (p.release == deviceRelease) "matched" else "manual"
+                    val match = if (p.matchesDevice) "matched" else "manual"
                     val badge = if (p.tested) "✓ Verified" else "✕ Not verified"
                     val beta = if (p.beta.isNotBlank()) " · ${p.beta}" else ""
                     val oneUi = if (p.oneUi.isNotBlank()) " · ${p.oneUi}" else ""
@@ -1022,7 +1022,7 @@ private fun ProfilePickerDialog(
                 ) {
                     profiles.forEachIndexed { index, profile ->
                         val isSel = profile.id == selected?.id
-                        val isMatch = profile.release == deviceRelease
+                        val isMatch = profile.matchesDevice
                         val buildTag = profile.release.substringAfter("abogki", profile.id).substringBefore("-4k").ifBlank { profile.id }
                         val testBadge = if (profile.tested) "✓ Verified" else "✕ Not verified"
                         val betaBadge = if (profile.beta.isNotBlank()) " · ${profile.beta}" else ""

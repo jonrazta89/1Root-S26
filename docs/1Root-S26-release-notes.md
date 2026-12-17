@@ -3,7 +3,7 @@
 ## Highlights
 - **Universal 1Root-S26 app** (CVE-2026-99491) with **runtime device profiles** — one APK supports multiple supported builds.
 - **Auto profile match** by device `uname -r`, with manual profile selection in-app.
-- Added support for **S948BXXS7BZL3** (S26 Ultra), **S942BXXU7ZZLC** (S26 FE), **S741USQS4AZL3** (Galaxy S24 FE), **A366EXXSDDZK4** (Galaxy A36), and **SM-A556E** (Galaxy A55, 6.1.162-android14-11).
+- Added support for **S948BXXS7BZL3** (S26 Ultra), **S942BXXU7ZZLC** (S26 FE), **S741USQS4AZL3** (Galaxy S24 FE), **S926BXXSJEZK1** (Galaxy S24+), **A366EXXSDDZK4** (Galaxy A36), and **SM-A556E** (Galaxy A55, 6.1.162-android14-11).
 
 ## Supported / bundled profiles (v1.2)
 - **S26 Ultra (SM-S948)** · Android 17 · One UI 9.0 · `S948USQS7BZL5` — *Verified*
@@ -13,6 +13,7 @@
 - **S26+ (SM-S947)** · Android 17 · One UI 9.5 Beta 3 · `S947BXXU7ZZLC` — *Not verified*
 - **S26 (SM-S942)** · Android 17 · One UI 9.5 Beta 3 · `S942BXXU7ZZLC` — *Not verified*
 - **S26 FE (SM-S741)** · Android 17 · One UI 9.0 · `S741USQS4AZL3` — *Not verified (experimental)*
+- **Galaxy S24+ (SM-S926)** · Android 17 · One UI 9.0 · `S926BXXSJEZK1` — *Not verified (experimental)*
 - **Galaxy A36 (SM-A366)** · Android 17 · One UI 9.0 · `A366EXXSDDZK4` — *Not verified (experimental)*
 - **Galaxy A55 (SM-A556E)** · Android 14 · `6.1.162-android14-11` — *Not verified (experimental)*
 
