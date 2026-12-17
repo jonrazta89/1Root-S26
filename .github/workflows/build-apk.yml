@@ -27,12 +27,24 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android packages
         run: |
-          sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1 || true)"
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          [ -n "$SDKMANAGER" ] || { echo "no sdkmanager found"; exit 1; }
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          list="$("$SDKMANAGER" --list 2>/dev/null | tr -d '\r')"
+          plat="$(printf '%s\n' "$list" | grep -E '^ *platforms[/;]android-37' | head -1 | awk '{print $1}' || true)"
+          bt="$(printf '%s\n' "$list" | grep -E '^ *build-tools[/;]37\.0\.0 ' | head -1 | awk '{print $1}' || true)"
+          ndk="$(printf '%s\n' "$list" | grep -E '^ *ndk[/;]27\.2\.12479018 ' | head -1 | awk '{print $1}' || true)"
+          echo "platform=[$plat] build-tools=[$bt] ndk=[$ndk]"
+          : "${plat:=platforms;android-37.0}" "${bt:=build-tools;37.0.0}" "${ndk:=ndk;27.2.12479018}"
+          "$SDKMANAGER" --install "$plat" "$bt" "$ndk"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -43,6 +55,7 @@ jobs:
       - name: Build exploit payload and stage assets
         working-directory: poc/99491/app
         run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           export CC="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang"
           chmod +x ./build_apk.sh ../build.sh
@@ -51,7 +64,8 @@ jobs:
       - name: Build release APK
         working-directory: poc/99491/app
         run: |
-          printf "sdk.dir=%s\n" "$ANDROID_HOME" > local.properties
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          printf "sdk.dir=%s\n" "$SDK" > local.properties
           gradle clean assembleRelease --no-daemon --console=plain
 
       - name: Collect APK
