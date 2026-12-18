@@ -1157,6 +1157,38 @@ static const struct cve98260_profile cve98260_profiles[] = {
         0x100ULL, 0xb8ULL, 0xc0ULL, 0x900ULL, 8, 1,
         0xffffffc082a334e0ULL,
     },
+    {
+        /*
+         * SM-S928B (S24 Ultra) / S928BXXU6EZIF 6.1.162
+         *
+         * 6.1.162-android14-11-34343818-abS928BXXU6EZIF
+         *
+         * Derived from the supplied AP boot.img (v4 header, raw arm64 Image):
+         *   timer  do_timer_create+0xa4 BL kmem_cache_alloc (return 0xffffffc008193940)
+         *   task   dup_task_struct+0x50 BL kmem_cache_alloc_node (return 0xffffffc0080ac27c)
+         *   cred   prepare_creds+0x1c BL kmem_cache_alloc (return 0xffffffc0080e5308)
+         *   kdp    CONFIG_KDP=y, embedded IKCONFIG
+         *   defex  creds_fast_hash present at 0xffffffc00a5c6d08
+         *   BTF    task_struct.cred 0x838, sizeof(cred) 0xb0, sizeof(k_itimer) 0x108
+         *
+         * Not runtime verified. Set verified = 1 only after a device run
+         * reaches KSU_CHAIN_OK and su -c id reports u:r:ksu:s0.
+         */
+        "6.1.162-android14-11-34343818-abS928BXXU6EZIF",
+        "SM-S928B (S24 Ultra) / S928BXXU6EZIF 6.1.162",
+        0,
+        0, 0, 0, 0,
+        0xffffffc008193940ULL, 0x193940ULL,
+        0x0ULL, 0xac27cULL,
+        0xe5308ULL,
+        0xffffffc00a542618ULL,
+        0xffffffc00a280ac0ULL,
+        0xffffffc00a280830ULL,
+        0xffffffc00a281de0ULL,
+        0xffffffc00a282298ULL,
+        0x108ULL, 0xb0ULL, 0xc0ULL, 0x838ULL, 4, 1,
+        0xffffffc00a5c6d08ULL,
+    },
 };
 
 static const struct cve98260_profile *cve98260_active_profile;
