@@ -154,6 +154,25 @@ static const struct cve98260_profile cve98260_profiles[] = {
     },
     {
         /*
+         * SM-F971U / F971USQS5AZL7 6.12.58
+         */
+        "6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k",
+        "SM-F971U / F971USQS5AZL7 6.12.58",
+        0,
+        0, 0, 0, 0,
+        0xffffffc08051fd34ULL, 0x11fd34ULL,
+        0x0ULL, 0x15fcd8ULL,
+        0x18a800ULL,
+        0xffffffc0828fbc80ULL,
+        0xffffffc082682420ULL,
+        0xffffffc0826821a8ULL,
+        0xffffffc0826838e8ULL,
+        0xffffffc082683de0ULL,
+        0x100ULL, 0xb8ULL, 0xc0ULL, 0x900ULL, 8, 1,
+        0xffffffc082980298ULL,
+    },
+    {
+        /*
          * SM-F976B / F976BXXS5AZL5 6.12.58
          *
          * 6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k
@@ -455,6 +474,27 @@ static const struct cve98260_profile cve98260_profiles[] = {
     },
     {
         /*
+         * SM-S928B (S24 Ultra) / S928BXXU6EZIF 6.1.162
+         *
+         * 6.1.162-android14-11-34343818-abS928BXXU6EZIF
+         */
+        "6.1.162-android14-11-34343818-abS928BXXU6EZIF",
+        "SM-S928B (S24 Ultra) / S928BXXU6EZIF 6.1.162",
+        0,
+        0, 0, 0, 0,
+        0xffffffc008193940ULL, 0x193940ULL,
+        0x0ULL, 0xac27cULL,
+        0xe5308ULL,
+        0xffffffc00a542618ULL,
+        0xffffffc00a280ac0ULL,
+        0xffffffc00a280830ULL,
+        0xffffffc00a281de0ULL,
+        0xffffffc00a282298ULL,
+        0x108ULL, 0xb0ULL, 0xc0ULL, 0x838ULL, 4, 1,
+        0xffffffc00a5c6d08ULL,
+    },
+    {
+        /*
          * Samsung Galaxy A55 5G (SM-A556E), A556EXXUIEZJ1.
          *
          * Derived by timer-extract from the AP boot.img:
@@ -736,6 +776,27 @@ static const struct cve98260_profile cve98260_profiles[] = {
         0xffffffc082360780ULL,
         0xffffffc082360d18ULL,
         0x100ULL, 0xb0ULL, 0xc0ULL, 0x8a0ULL, 4, 1,
+        0xffffffc082624f80ULL,
+    },
+    {
+        /*
+         * SM-S936U (S25+) / S936USQSEDZK6 6.6.127
+         *
+         * 6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k
+         */
+        "6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k",
+        "SM-S936U (S25+) / S936USQSEDZK6 6.6.127",
+        0,
+        0, 0, 0, 0,
+        0xffffffc080196accULL, 0x196accULL,
+        0x0ULL, 0xacc74ULL,
+        0xe49c8ULL,
+        0xffffffc0825a0810ULL,
+        0xffffffc08235f220ULL,
+        0xffffffc08235ef90ULL,
+        0xffffffc082360780ULL,
+        0xffffffc082360d18ULL,
+        0x100ULL, 0xb8ULL, 0xc0ULL, 0x8a0ULL, 4, 1,
         0xffffffc082624f80ULL,
     },
     {

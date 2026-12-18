@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.2 - 2026-12-18
+
+### New profiles
+- **SM-F971U (Galaxy Z Fold) / F971USQS5AZL7** (`6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k`, Android 16) — **98260 + 99491** (unverified).
+- **SM-S936U (Galaxy S25+) / S936USQSEDZK6** (`6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k`, Android 15 / One UI 7) — **98260 + 99491** (unverified).
+- **SM-S928B (Galaxy S24 Ultra) / S928BXXU6EZIF** (`6.1.162-android14-11-34343818-abS928BXXU6EZIF`, Android 14) — **98260 + 99491** (unverified).
+
+### Fixes
+- Corrected S928BXXU6EZIF 99491 profile values.
+
+### Notes
+- Version bumped to **2.2** (versionCode 38). APK: `1Root-v2.2.apk`.
+- Profile support is per exact `uname -r` / build; root is not persistent across reboot.
+
 ## v2.1 - 2026-12-18
 
 ### New profiles

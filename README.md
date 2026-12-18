@@ -11,9 +11,9 @@
 > [!WARNING]
 > **No warranty / no guarantee.** Profiles are build-specific. A profile that works on one firmware may fail on another. Some profiles are **unverified** or **experimental**.
 
-## Highlights (v2.1)
+## Highlights (v2.2)
 
-- 1Root rebrand (`com.one.root`, v2.1)
+- 1Root rebrand (`com.one.root`, v2.2)
 - Dual-CVE support (98260 + 99491)
 - Auto-detect + manual profile picker
 - Profile list grouped by family, with a separate **Tablets** folder
@@ -56,7 +56,6 @@ The app includes bundled profiles for Samsung devices/builds (phones and tablets
 - Galaxy S26 / S26+ / S26 Ultra (SM-S942/S947/S948 series, multiple builds)
 - Galaxy S25 Ultra (SM-S938B)
 - Galaxy S24 Ultra / S24 FE (SM-S928B / SM-S741U)
-- Galaxy S24+ (SM-S926B, `S926BXXSJEZK1`) — 99491 only, **verified** on device (`6.1.162-android14-11`, One UI 9.0)
 - Galaxy S23 (SM-S9110, **99491-only / experimental**)
 - Galaxy A56 / A55 / A36 / A24 / A16 (selected builds)
 - Galaxy Z Fold (SM-F971B / SM-F976B)

@@ -90,6 +90,7 @@ pick_profile() {
     *S948NKSU7ZZLF*) [ -f "$D/99491-profiles/S948NKSU7ZZLF.profile" ] && echo "$D/99491-profiles/S948NKSU7ZZLF.profile" && return 0 ;;
     *S948USQU7ZZLF*) [ -f "$D/99491-profiles/S948USQU7ZZLF.profile" ] && echo "$D/99491-profiles/S948USQU7ZZLF.profile" && return 0 ;;
     *F971B*) [ -f "$D/99491-profiles/F971BXXS5AZL5.profile" ] && echo "$D/99491-profiles/F971BXXS5AZL5.profile" && return 0 ;;
+    *F971USQS5AZL7*) [ -f "$D/99491-profiles/F971USQS5AZL7.profile" ] && echo "$D/99491-profiles/F971USQS5AZL7.profile" && return 0 ;;
     *F976B*) [ -f "$D/99491-profiles/F976BXXS5AZL5.profile" ] && echo "$D/99491-profiles/F976BXXS5AZL5.profile" && return 0 ;;
     6.1.162-android14-11) [ -f "$D/99491-profiles/SM-A556E.profile" ] && echo "$D/99491-profiles/SM-A556E.profile" && return 0 ;;
   esac

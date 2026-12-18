@@ -1183,13 +1183,13 @@ private fun ProfilePickerDialog(
     val profiles = when (exploitMode) {
         "99491" -> listOf(
             ProfileOption("auto", "Auto", "Auto-detect", "-", "Match device kernel", null),
-            ProfileOption("S926BXXSJEZK1", "S24+", "SM-S926B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11]", true, true, "Verified on SM-S926B (S926BXXSJEZK1)."),
             ProfileOption("6.1.162-android14-11", "A55 / GKI", "SM-A556E", "Android 14", "[6.1.162-android14-11]", false),
             ProfileOption("6.1.162-android14-11-abX230XXS8CZL2", "Tab A11+", "SM-X230 (Wi-Fi)", "Android 14", "[6.1.162-android14-11-abX230XXS8CZL2]", false, true),
             ProfileOption("6.1.162-android14-11-abX920XXSBEZK3", "Tab S10 Ultra", "SM-X920 (Wi-Fi)", "Android 14", "[6.1.162-android14-11-abX920XXSBEZK3]", false, true),
             ProfileOption("6.1.162-android14-11-34343818-abS921USQU6EZIF", "S24", "SM-S921U", "Android 14 (One UI 6.1)", "[6.1.162-android14-11-34343818-abS921USQU6EZIF]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
             ProfileOption("6.1.162-android14-11-34343818-abS921USQS6EZK1", "S24", "SM-S921U", "Android 14 (One UI 6.1)", "[6.1.162-android14-11-34343818-abS921USQS6EZK1]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
             ProfileOption("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "S24 Ultra", "SM-S928B", "Android 14", "[6.1.162-android14-11-34343818-abS928BXXS6EZK1]", false, true),
+            ProfileOption("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "S24 Ultra", "SM-S928B", "Android 14", "[6.1.162-android14-11-34343818-abS928BXXU6EZIF]", false, true),
             ProfileOption("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "S23", "SM-S9110", "Android 13", "[5.15.197-android13-8-34343818-abS9110ZHS8GZK4]", false, true, "⚠ EXPERIMENTAL/UNVERIFIED (5.15). May panic/fail."),
             ProfileOption("6.6.118-android15-8-34442516-user-abA366EXXSDDZK4-4k", "A36", "SM-A366E (A366EXXSDDZK4)", "Android 15", "[6.6.118-android15-8-34442516-user-abA366EXXSDDZK4-4k]", false),
             ProfileOption("6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k", "A36", "SM-A366B", "Android 15 (One UI 7)", "[6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k]", false, true, "⚠ UNVERIFIED (6.6.118). May fail/panic."),
@@ -1199,7 +1199,9 @@ private fun ProfilePickerDialog(
             ProfileOption("6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k]", false, true, "⚠ UNVERIFIED (6.6.77). May fail/panic."),
             ProfileOption("6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
             ProfileOption("6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
+            ProfileOption("6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k", "S25+", "SM-S936U", "Android 15 (One UI 7)", "[6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
             ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", "Z Fold", "SM-F971B", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k]", false, true),
+            ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k", "Z Fold", "SM-F971U", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k]", false, true),
             ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k", "Z Fold", "SM-F976B", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k]", true, true),
             ProfileOption("6.12.69-android16-6-pef2bbf9-abogkiS942BXXU7ZZLC-4k", "S26", "SM-S942B", "Android 16", "[6.12.69-android16-6-pef2bbf9-abogkiS942BXXU7ZZLC-4k]", false),
             ProfileOption("6.12.69-android16-6-pc8e829d-abogkiS942BXXS7BZL3-4k", "S26", "SM-S942B", "Android 16", "[6.12.69-android16-6-pc8e829d-abogkiS942BXXS7BZL3-4k]", false, true),
@@ -1229,17 +1231,20 @@ private fun ProfilePickerDialog(
             ProfileOption("6.1.162-android14-11-34343818-abS921USQU6EZIF", "S24", "SM-S921U", "Android 14 (One UI 6.1)", "[6.1.162-android14-11-34343818-abS921USQU6EZIF]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
             ProfileOption("6.1.162-android14-11-34343818-abS921USQS6EZK1", "S24", "SM-S921U", "Android 14 (One UI 6.1)", "[6.1.162-android14-11-34343818-abS921USQS6EZK1]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
             ProfileOption("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "S24 Ultra", "SM-S928B", "Android 14", "[6.1.162-android14-11-34343818-abS928BXXS6EZK1]", false, true),
+            ProfileOption("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "S24 Ultra", "SM-S928B", "Android 14", "[6.1.162-android14-11-34343818-abS928BXXU6EZIF]", false, true),
             ProfileOption("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "S23", "SM-S9110", "Android 13", "[5.15.197-android13-8-34343818-abS9110ZHS8GZK4]", false, true, "⚠ EXPERIMENTAL/UNVERIFIED (5.15). May panic/fail."),
             ProfileOption("6.6.127-android15-8-abA566BXXUEDZJ1-4k", "A56", "SM-A566B", "Android 15 (One UI 8)", "[6.6.127-android15-8-abA566BXXUEDZJ1-4k]", true),
             ProfileOption("6.6.127-android15-8-abogkiS741USQS4AZL3-4k", "S24 FE", "SM-S741U", "Android 15 (One UI 8)", "[6.6.127-android15-8-abogkiS741USQS4AZL3-4k]", true),
             ProfileOption("6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k]", false, true, "⚠ UNVERIFIED (6.6.77). May fail/panic."),
             ProfileOption("6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k]", false, true),
             ProfileOption("6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
+            ProfileOption("6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k", "S25+", "SM-S936U", "Android 15 (One UI 7)", "[6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
             ProfileOption("6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k", "A36", "SM-A366B", "Android 15 (One UI 7)", "[6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k]", false, true),
             ProfileOption("6.12.69-android16-6-abA165FXXSCEZL2-4k", "A16", "SM-A165F", "Android 16", "[6.12.69-android16-6-abA165FXXSCEZL2-4k]", false, true),
             ProfileOption("6.12.69-android16-6-abA245FXXSEGZK2-4k", "A24", "SM-A245F", "Android 16", "[6.12.69-android16-6-abA245FXXSEGZK2-4k]", false, true),
             ProfileOption("6.12.38-android16-5-gfde7767f6ef6-abogki481467632-4k", "S26 Ultra", "SM-S948 (S26U)", "Android 16", "[6.12.38-android16-5-gfde7767f6ef6-abogki481467632-4k]", false),
             ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", "Z Fold", "SM-F971B", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k]", false, true),
+            ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k", "Z Fold", "SM-F971U", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k]", false, true),
             ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k", "Z Fold", "SM-F976B", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k]", false, true, "⚠ Reported: 98260 kernel panic on this build (99491 root works). Use 99491."),
             ProfileOption("6.12.69-android16-6-p84ec37b-abogkiS942USQS7BZL5-4k", "S26", "SM-S942U / S942U1", "Android 16", "[6.12.69-android16-6-p84ec37b-abogkiS942USQS7BZL5-4k]", false, true, "Uses S942U BZL5 profile. Use only if same uname -r/build."),
             ProfileOption("6.12.69-android16-6-p79489ee-abogkiS942USQU7ZZLF-4k", "S26", "SM-S942U / S942U1", "Android 17 (One UI 9.5 Beta 3 Hotfix)", "[6.12.69-android16-6-p79489ee-abogkiS942USQU7ZZLF-4k]", true, true, "PWND · Beta 3 Hotfix (ZZLF). 98260 verified. Use only if same uname -r/build."),
@@ -1675,15 +1680,7 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
     val model = Build.MODEL ?: ""
     val device = Build.DEVICE ?: ""
 
-    data class P(
-        val key: String,
-        val label: String,
-        val verHint: String?,
-        val modelHint: String?,
-        val verified98260: Boolean?,
-        val verified99491: Boolean?,
-        val profileKey: String? = null
-    )
+    data class P(val key: String, val label: String, val verHint: String?, val modelHint: String?, val verified98260: Boolean?, val verified99491: Boolean?)
     val profiles = listOf(
         P("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "SM-S9110 (S23)", null, "S911", false, false),
         P("6.1.162-android14-11-abX230XXS8CZL2", "SM-X230 (Tab A11+)", null, "X230", false, false),
@@ -1691,15 +1688,18 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
         P("6.1.162-android14-11-34343818-abS921USQU6EZIF", "SM-S921U (S24)", null, "S921", false, false),
         P("6.1.162-android14-11-34343818-abS921USQS6EZK1", "SM-S921U (S24)", null, "S921", false, false),
         P("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "SM-S928B (S24 Ultra)", null, "S928", false, false),
+        P("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "SM-S928B (S24 Ultra)", null, "S928", false, false),
         P("6.6.127-android15-8-abA566BXXUEDZJ1-4k", "SM-A566B (A56)", null, "A566", true, false),
         P("6.6.127-android15-8-abogkiS741USQS4AZL3-4k", "SM-S741U (S24 FE)", null, "S741", true, false),
         P("6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k", "SM-S938B (S25 Ultra)", null, "S938", false, false),
         P("6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k", "SM-S938B (S25 Ultra)", null, "S938", false, false),
         P("6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k", "SM-S938B (S25 Ultra)", null, "S938", false, false),
+        P("6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k", "SM-S936U (S25+)", null, "S936", false, false),
         P("6.6.118-android15-8-34442516-user-abA366EXXSDDZK4-4k", "SM-A366E (A36)", null, "A366", false, false),
         P("6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k", "SM-A366B (A36)", null, "A366", false, false),
         P("6.12.38-android16-5-gfde7767f6ef6-abogki481467632-4k", "SM-S948 (S26 Ultra)", null, "S948", false, false),
         P("6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", "SM-F971B (Z Fold)", null, "F971", false, false),
+        P("6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k", "SM-F971U (Z Fold)", null, "F971", false, false),
         P("6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k", "SM-F976B (Z Fold)", null, "F976", false, true),
         P("6.12.69-android16-6-p964381c-abogkiS948USQU6ZZKU-4k", "SM-S948U1 (S26 Ultra)", null, "S948", false, false),
         P("6.12.69-android16-6-pef2bbf9-abogkiS942BXXU7ZZLC-4k", "SM-S942B (S26)", null, "S942", false, false),
@@ -1724,7 +1724,7 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
         P("6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLF-4k", "SM-S948U/S948U1 (S26 Ultra Beta 3 Hotfix)", null, "S948", true, true),
         P("6.1.162-android14-11", "SM-A556E (A55 GKI)", "#1 SMP PREEMPT Fri Oct  3 09:30:15 UTC 2025", "A556", true, false),
         P("6.1.162-android14-11", "SM-A566B (A56 GKI)", "#1 SMP PREEMPT Fri Oct  9 05:31:23 UTC 2026", "A566", true, false),
-        P("6.1.162-android14-11", "SM-S926B (S24+ Exynos)", "#1 SMP PREEMPT Mon Dec  7 05:40:56 UTC 2026", "S926", false, true, "S926BXXSJEZK1"),
+        P("6.1.162-android14-11", "SM-S926B (S24+)", "#1 SMP PREEMPT Mon Dec  7 05:40:56 UTC 2026", "S926", false, false),
     )
 
     val byRelease = profiles.filter { release == it.key }
@@ -1739,7 +1739,7 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
     }
     return if (match != null) {
         val verified = if (exploitMode == "99491") match.verified99491 else match.verified98260
-        AutoProfileMatch(match.profileKey ?: match.key, match.label, verified, release)
+        AutoProfileMatch(match.key, match.label, verified, release)
     } else {
         AutoProfileMatch(null, "No matching profile", null, release)
     }
