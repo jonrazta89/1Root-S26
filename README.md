@@ -55,7 +55,7 @@ The app includes bundled profiles for Samsung devices/builds (phones and tablets
 ### Phones (examples / bundled families)
 - Galaxy S26 / S26+ / S26 Ultra (SM-S942/S947/S948 series, multiple builds)
 - Galaxy S25 Ultra (SM-S938B)
-- Galaxy S24 Ultra / S24 FE (SM-S928B / SM-S741U)
+- Galaxy S24 Ultra (untested) / S24 FE (SM-S928B / SM-S741U)
 - Galaxy S23 (SM-S9110, **99491-only / experimental**)
 - Galaxy A56 / A55 / A36 / A24 / A16 (selected builds)
 - Galaxy Z Fold (SM-F971B / SM-F976B)
