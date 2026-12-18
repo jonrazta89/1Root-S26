@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-**1Root** 是一个面向 Samsung 设备的 Android 提权/Root 应用（v2.0），在同一个应用中集成两种利用路径：
+**1Root** 是一个面向 Samsung 设备的 Android 提权/Root 应用（v2.1），在同一个应用中集成两种利用路径：
 
 - **CVE-2026-98260**（SELinux / KernelSU 链路）
 - **CVE-2026-99491**（Wacom / input 链路）
@@ -10,9 +10,9 @@
 > [!CAUTION]
 > **风险自负。** Root/漏洞利用可能导致崩溃、卡开机、软砖、数据丢失或设备损坏。请自行承担风险。
 
-## v2.0 重点
+## v2.1 重点
 
-- 1Root 重构（`com.one.root`，v2.0）
+- 1Root 重构（`com.one.root`，v2.1）
 - 双 CVE 支持（98260 + 99491）
 - 自动识别 + 手动选择 Profile
 - Profile 按机型家族分组，**平板单独放在 Tablets 文件夹**

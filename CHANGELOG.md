@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.1 - 2026-12-18
+
+### New profiles
+- **SM-S947B (Galaxy S26+) / S947BXXU7ZZLF** (`6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLF-4k`, Android 17 / One UI 9.5 Beta 3 Hotfix, PWND/PWND badge) — **98260 + 99491** (unverified).
+- **SM-S926B (Galaxy S24+ Exynos) / S926BXXSJEZK1** (`6.1.162-android14-11`, Android 17 / One UI 9.0) — **98260 + 99491** (unverified).
+
+### Verified profiles
+- **98260**: `S942USQU7ZZLF`, `S947USQU7ZZLF`, `S948BXXU7ZZLF`, `S948NKSU7ZZLF` (all ZZLF), `S942BXXS7BZL3` (BZL3).
+- **99491**: `S948BXXS7BZL3`, `S926BXXSJEZK1`.
+- These builds now show the verified badge in the picker and auto-detect.
+
+### Notes
+- Version bumped to **2.1** (versionCode 37). APK: `1Root-v2.1.apk`.
+- Log copy/export stays plain text (encryption removed in v2.0).
+- OneSU is required for root management: https://github.com/jonrazta89/OneSU/releases
+- Profile support is per exact `uname -r` / build; root is not persistent across reboot.
+
 ## v2.0 (1Root) - 2026-12-18
 
 ### Highlights
@@ -9,7 +26,7 @@
   - **CVE-2026-99491** (Wacom/input path)
 - **Profile picker overhaul**:
   - Auto-detect + manual profile selection
-  - Profiles grouped by family (same family together)
+  - Profiles grouped by device
   - **Tablets moved to a separate Tablets subfolder**
   - Badges for NEW / build tag / Android / One UI / TAB / verified status
 - **Safer UX flow**:
@@ -18,7 +35,7 @@
   - Profile verify indicator (Matched / Warning wrong profile)
   - Copy/export log from Root screen
 - **Log export/copy**: use **Copy Log** on the Root screen to share diagnostics.
-- **Newly added ports (unverified unless otherwise noted):**
+- **Newly added profiles (unverified unless otherwise noted):**
   - **SM-A245F (Galaxy A24)** — `A245FXXSEGZK2` (`6.12.69-android16-6`), 98260 + 99491
   - **SM-X920 (Galaxy Tab S10 Ultra, Wi-Fi)** — `X920XXSBEZK3` (`6.1.162-android14-11`), 98260 + 99491, **TAB** badge
 

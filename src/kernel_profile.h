@@ -380,7 +380,7 @@ static const struct cve98260_profile cve98260_profiles[] = {
          */
         "6.12.69-android16-6-pc8e829d-abogkiS942BXXS7BZL3-4k",
         "SM-S942B (S26) / S942BXXS7BZL3 6.12.69",
-        0,
+        1,
         0, 0, 0, 0,
         0xffffffc08037f4e8ULL, 0x17f4e8ULL,
         0x0ULL, 0x1cb870ULL,
@@ -520,6 +520,38 @@ static const struct cve98260_profile cve98260_profiles[] = {
         0x108ULL, 0xb0ULL, 0xc0ULL, 0x838ULL, 4, 1,
         0xffffffc00a66ea88ULL,
         "#1 SMP PREEMPT Fri Oct  9 05:31:23 UTC 2026",
+    },
+    {
+        /*
+         * SM-S926B (Galaxy S24+) / S926BXXSJEZK1 6.1.162
+         *
+         * 6.1.162-android14-11
+         * #1 SMP PREEMPT Mon Dec  7 05:40:56 UTC 2026
+         *
+         * Derived by tools/port/port.py from kernel_32.bin:
+         *   timer  BL at 0xffffffc008194ff8 -> kmem_cache_alloc (return 0xffffffc008194ffc)
+         *   task   copy_process+0x1fd0
+         *   cred   prepare_creds+0x1c
+         *   kdp    config, config embedded
+         *
+         * Set verified = 1 only after a device run reaches 0xffffffc008194ffc
+         * KSU_CHAIN_OK with su -c id; see docs/porting.md.
+         */
+        "6.1.162-android14-11",
+        "SM-S926B (S24+) / S926BXXSJEZK1 6.1.162",
+        0,
+        0, 0, 0, 0,
+        0xffffffc008194ffcULL, 0x194ffcULL,
+        0x0ULL, 0xacb7cULL,
+        0xe5e8cULL,
+        0xffffffc00a5ea4a8ULL,
+        0xffffffc00a310a00ULL,
+        0xffffffc00a310770ULL,
+        0xffffffc00a311d20ULL,
+        0xffffffc00a3121d8ULL,
+        0x108ULL, 0xb0ULL, 0xc0ULL, 0x838ULL, 4, 1,
+        0xffffffc00a66e9f8ULL,
+        "#1 SMP PREEMPT Mon Dec  7 05:40:56 UTC 2026",
     },
     {
         /*
@@ -873,7 +905,7 @@ static const struct cve98260_profile cve98260_profiles[] = {
          */
         "6.12.69-android16-6-p79489ee-abogkiS942USQU7ZZLF-4k",
         "SM-S942U (S26) / S942USQU7ZZLF Beta 3 Hotfix (PWND)",
-        0,
+        1,
         0, 0, 0, 0,
         0xffffffc08037d320ULL, 0x17d320ULL,
         0x0ULL, 0x1a9778ULL,
@@ -903,7 +935,7 @@ static const struct cve98260_profile cve98260_profiles[] = {
          */
         "6.12.69-android16-6-p79489ee-abogkiS947USQU7ZZLF-4k",
         "SM-S947U (S26+) / S947USQU7ZZLF Beta 3 Hotfix (PWND)",
-        0,
+        1,
         0, 0, 0, 0,
         0xffffffc08037d320ULL, 0x17d320ULL,
         0x0ULL, 0x1a9778ULL,
@@ -915,6 +947,35 @@ static const struct cve98260_profile cve98260_profiles[] = {
         0xffffffc082723ca0ULL,
         0x100ULL, 0xb8ULL, 0xc0ULL, 0x900ULL, 8, 1,
         0xffffffc082a33a60ULL,
+    },
+    {
+        /*
+         * SM-S947B (S26+) / S947BXXU7ZZLF Beta 3 Hotfix (PWND)
+         *
+         * 6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLF-4k
+         * #1 SMP PREEMPT Thu Dec 17 02:16:27 UTC 2026
+         *
+         * Derived by tools/port/port.py from boot_new1.img:
+         *   timer  BL at 0xffffffc08037e938 -> kmem_cache_alloc_noprof (return 0xffffffc08037e93c)
+         *   task   copy_process+0x154, cred prepare_creds+0x28
+         *   kdp config embedded; defex hash 0xffffffc082a569a0
+         * 99491 reuses S947BXXU7ZZLC layout (same pef2bbf9 family).
+         * Set verified = 1 only after a device run reaches KSU_CHAIN_OK with su -c id.
+         */
+        "6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLF-4k",
+        "SM-S947B (S26+) / S947BXXU7ZZLF Beta 3 Hotfix (PWND)",
+        0,
+        0, 0, 0, 0,
+        0xffffffc08037e93cULL, 0x17e93cULL,
+        0x0ULL, 0x1c9968ULL,
+        0x148f9cULL,
+        0xffffffc0829d1e50ULL,
+        0xffffffc082742358ULL,
+        0xffffffc0827420e0ULL,
+        0xffffffc082743820ULL,
+        0xffffffc082743d18ULL,
+        0x100ULL, 0xb8ULL, 0xc0ULL, 0x900ULL, 8, 1,
+        0xffffffc082a569a0ULL,
     },
     {
         /*
@@ -933,7 +994,7 @@ static const struct cve98260_profile cve98260_profiles[] = {
          */
         "6.12.69-android16-6-p79489ee-abogkiS948NKSU7ZZLF-4k",
         "SM-S948N (S26 Ultra) / S948NKSU7ZZLF Beta 3 Hotfix (PWND)",
-        0,
+       1,
         0, 0, 0, 0,
         0xffffffc08037d320ULL, 0x17d320ULL,
         0x0ULL, 0x1a9778ULL,
@@ -1053,7 +1114,7 @@ static const struct cve98260_profile cve98260_profiles[] = {
          */
         "6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLF-4k",
         "SM-S948B (S26 Ultra) / S948BXXU7ZZLF Beta 3 Hotfix (PWND)",
-        0,
+        1,
         0, 0, 0, 0,
         0xffffffc08037d320ULL, 0x17d320ULL,
         0x0ULL, 0x1a9778ULL,
