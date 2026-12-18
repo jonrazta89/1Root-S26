@@ -55,7 +55,7 @@ The app includes bundled profiles for Samsung devices/builds (phones and tablets
 ### Phones (examples / bundled families)
 - Galaxy S26 / S26+ / S26 Ultra (SM-S942/S947/S948 series, multiple builds)
 - Galaxy S25 Ultra (SM-S938B)
-- Galaxy S24 Ultra (untested) / S24 FE (SM-S928B / SM-S741U)
+- Galaxy S24 Ultra / S24 FE (SM-S928B / SM-S741U)
 - Galaxy S23 (SM-S9110, **99491-only / experimental**)
 - Galaxy A56 / A55 / A36 / A24 / A16 (selected builds)
 - Galaxy Z Fold (SM-F971B / SM-F976B)
@@ -83,9 +83,11 @@ sh app/build_apk.sh
 
 ## Credits
 
-- Original CVE-2026-98260 research/PoC base: [woshigenm/CVE-2026-98260](https://github.com/woshigenm/CVE-2026-98260)
-- KernelSU ecosystem/projects referenced by this project (see `THIRD_PARTY_NOTICES.md`)
-- 1Root project contributors and testers
+- [woshigenm](https://github.com/woshigenm) — CVE-2026-98260 / CVE-2026-99491 original PoC
+- [gsmchen](https://github.com/gsmchen) — CVE-2026-99491 Samsung S25 (SM-S936U) PoC
+- [jonrazta89](https://github.com/jonrazta89) — OneSU, S26U port, and app integration
+
+Thank you @fahadalijaved @wr3cckl3ss @Vikramaditya015
 
 ## License
 

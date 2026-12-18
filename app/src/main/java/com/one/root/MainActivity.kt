@@ -1183,6 +1183,7 @@ private fun ProfilePickerDialog(
     val profiles = when (exploitMode) {
         "99491" -> listOf(
             ProfileOption("auto", "Auto", "Auto-detect", "-", "Match device kernel", null),
+            ProfileOption("S926BXXSJEZK1", "S24+", "SM-S926B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11]", true, true, "Verified on SM-S926B (S926BXXSJEZK1). 99491 Wacom path with rebuilt 6.1 far-jump OneSU module."),
             ProfileOption("6.1.162-android14-11", "A55 / GKI", "SM-A556E", "Android 14", "[6.1.162-android14-11]", false),
             ProfileOption("6.1.162-android14-11-abX230XXS8CZL2", "Tab A11+", "SM-X230 (Wi-Fi)", "Android 14", "[6.1.162-android14-11-abX230XXS8CZL2]", false, true),
             ProfileOption("6.1.162-android14-11-abX920XXSBEZK3", "Tab S10 Ultra", "SM-X920 (Wi-Fi)", "Android 14", "[6.1.162-android14-11-abX920XXSBEZK3]", false, true),
@@ -1674,7 +1675,15 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
     val model = Build.MODEL ?: ""
     val device = Build.DEVICE ?: ""
 
-    data class P(val key: String, val label: String, val verHint: String?, val modelHint: String?, val verified98260: Boolean?, val verified99491: Boolean?)
+    data class P(
+        val key: String,
+        val label: String,
+        val verHint: String?,
+        val modelHint: String?,
+        val verified98260: Boolean?,
+        val verified99491: Boolean?,
+        val profileKey: String? = null
+    )
     val profiles = listOf(
         P("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "SM-S9110 (S23)", null, "S911", false, false),
         P("6.1.162-android14-11-abX230XXS8CZL2", "SM-X230 (Tab A11+)", null, "X230", false, false),
@@ -1715,6 +1724,7 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
         P("6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLF-4k", "SM-S948U/S948U1 (S26 Ultra Beta 3 Hotfix)", null, "S948", true, true),
         P("6.1.162-android14-11", "SM-A556E (A55 GKI)", "#1 SMP PREEMPT Fri Oct  3 09:30:15 UTC 2025", "A556", true, false),
         P("6.1.162-android14-11", "SM-A566B (A56 GKI)", "#1 SMP PREEMPT Fri Oct  9 05:31:23 UTC 2026", "A566", true, false),
+        P("6.1.162-android14-11", "SM-S926B (S24+ Exynos)", null, "S926", false, true, "S926BXXSJEZK1"),
     )
 
     val byRelease = profiles.filter { release == it.key }
@@ -1729,7 +1739,7 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
     }
     return if (match != null) {
         val verified = if (exploitMode == "99491") match.verified99491 else match.verified98260
-        AutoProfileMatch(match.key, match.label, verified, release)
+        AutoProfileMatch(match.profileKey ?: match.key, match.label, verified, release)
     } else {
         AutoProfileMatch(null, "No matching profile", null, release)
     }

@@ -21,20 +21,33 @@ if [ ! -f "$D/99491_ksu_module.bin" ]; then
   exit 1
 fi
 
-export CVE99491_MODULE="$D/99491_ksu_module.bin"
 export CVE99491_KSUD_STAGE="$D/ksud"
 
-# Resolve release (override or running kernel)
-REL="${CVE99491_RELEASE:-${CVE98260_RELEASE:-}}"
+# Resolve release (manual profile override or running kernel)
+OVERRIDE="${CVE99491_RELEASE:-${CVE98260_RELEASE:-}}"
+REL="$OVERRIDE"
 if [ -z "$REL" ]; then
   REL=$(uname -r 2>/dev/null || echo "")
 fi
 
 pick_profile() {
   want="$1"
-  # exact release match
+  # Manual selection by profile id (ProfileOption key, e.g. S926BXXSJEZK1)
+  if [ -n "$want" ] && [ -f "$D/99491-profiles/${want}.profile" ]; then
+    echo "$D/99491-profiles/${want}.profile"; return 0
+  fi
+  # 6.1.162-android14-11 is shared by SM-A556E and SM-S926B: use the model
+  if [ -z "$OVERRIDE" ] && [ "$want" = "6.1.162-android14-11" ]; then
+    MODEL="$(getprop ro.product.model 2>/dev/null || true)"
+    DEVICE="$(getprop ro.product.device 2>/dev/null || true)"
+    case "$MODEL $DEVICE" in
+      *S926B*) [ -f "$D/99491-profiles/S926BXXSJEZK1.profile" ] && { echo "$D/99491-profiles/S926BXXSJEZK1.profile"; return 0; } ;;
+    esac
+  fi
+  # exact release match (S926B is selected by profile id/model above)
   for f in "$D"/99491-profiles/*.profile; do
     [ -f "$f" ] || continue
+    case "$f" in *S926BXXSJEZK1.profile) continue ;; esac
     R=$(grep '^release=' "$f" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d '\r')
     if [ -n "$want" ] && [ "$R" = "$want" ]; then
       echo "$f"; return 0
@@ -108,12 +121,35 @@ else
   log "[!] no 99491 profile matched ($REL); binary will use built-in/default profile"
 fi
 
-SYMS=$(pick_syms "$REL" || true)
+SYMS=""
+if [ -n "$PROFILE" ] && [ -f "${PROFILE%.profile}.ko-syms.txt" ]; then
+  SYMS="${PROFILE%.profile}.ko-syms.txt"
+else
+  SYMS=$(pick_syms "$REL" || true)
+fi
 if [ -n "$SYMS" ]; then
   export CVE99491_SYMS="$SYMS"
   log "[*] ko-syms file=$SYMS"
 else
   log "FAIL=missing_ko_syms"
+  exit 1
+fi
+
+# 6.1 kernels use the rebuilt far-jump OneSU module; 6.12/6.6 keep the pinned one.
+PROF_REL="$REL"
+if [ -n "$PROFILE" ]; then
+  R=$(grep '^release=' "$PROFILE" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d '\r')
+  [ -z "$R" ] || PROF_REL="$R"
+fi
+MODULE="$D/99491_ksu_module.bin"
+case "$PROF_REL" in
+  6.1.*) [ -f "$D/99491_ksu_module_6.1.bin" ] && MODULE="$D/99491_ksu_module_6.1.bin" ;;
+esac
+if [ -f "$MODULE" ]; then
+  export CVE99491_MODULE="$MODULE"
+  log "[*] module file=$MODULE"
+else
+  log "FAIL=missing_pinned_module"
   exit 1
 fi
 
