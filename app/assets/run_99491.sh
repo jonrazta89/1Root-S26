@@ -60,6 +60,7 @@ pick_profile() {
     *S921USQS6EZK1*) [ -f "$D/99491-profiles/S921USQS6EZK1.profile" ] && echo "$D/99491-profiles/S921USQS6EZK1.profile" && return 0 ;;
     *S921USQU6EZIF*) [ -f "$D/99491-profiles/S921USQU6EZIF.profile" ] && echo "$D/99491-profiles/S921USQU6EZIF.profile" && return 0 ;;
     *S921U*) [ -f "$D/99491-profiles/S921USQU6EZIF.profile" ] && echo "$D/99491-profiles/S921USQU6EZIF.profile" && return 0 ;;
+    *S928BXXU6EZIF*) [ -f "$D/99491-profiles/S928BXXU6EZIF.profile" ] && echo "$D/99491-profiles/S928BXXU6EZIF.profile" && return 0 ;;
     *S928B*) [ -f "$D/99491-profiles/S928BXXS6EZK1.profile" ] && echo "$D/99491-profiles/S928BXXS6EZK1.profile" && return 0 ;;
     *A165F*) [ -f "$D/99491-profiles/A165FXXSCEZL2.profile" ] && echo "$D/99491-profiles/A165FXXSCEZL2.profile" && return 0 ;;
     *A245F*) [ -f "$D/99491-profiles/A245FXXSEGZK2.profile" ] && echo "$D/99491-profiles/A245FXXSEGZK2.profile" && return 0 ;;
