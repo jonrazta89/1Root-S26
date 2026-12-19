@@ -3,7 +3,7 @@
 **1Root v2.2** is a profile update to the Samsung-focused root app (`com.one.root`), version **2.2** (versionCode **38**).
 
 APK: [`1Root-v2.2.apk`](https://github.com/jonrazta89/1Root-S26/releases/download/v2.2/1Root-v2.2.apk)
-SHA256: `5712b02adad9a584b695dbb6341f1c9e79b4f2bfb8263704863d154808bcb2d2`
+SHA256: `ea087056fadd5d2629f9aea2aec38f7ae7eb9bd3e226ff893a085ae047770100`
 
 ## What's new in v2.2
 
