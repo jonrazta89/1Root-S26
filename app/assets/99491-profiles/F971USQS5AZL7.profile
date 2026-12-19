@@ -1,5 +1,5 @@
 release=6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k
-site_slide_input=0xffffffc080dc2de4
+site_slide_input=0xffffffc080dc2dc0
 site_cred=0xffffffc08018a800
 site_paranoid=0xffffffc08265b75c
 addr_selinux_state=0xffffffc0828fbc80
