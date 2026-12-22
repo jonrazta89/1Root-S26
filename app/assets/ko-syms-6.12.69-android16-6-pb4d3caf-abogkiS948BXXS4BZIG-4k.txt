@@ -4,11 +4,11 @@
 # note: link-time VAs; ko_patch adds the boot slide
 _printk 0xffffffc08010d034
 prepare_creds 0xffffffc080145e50
+alt_cb_patch_nops 0xffffffc081339fb4
+__put_cred 0xffffffc080145dc8
 kobject_del 0xffffffc080365360
 synchronize_rcu 0xffffffc0802d7ba4
 param_ops_bool 0xffffffc0813a1188
-alt_cb_patch_nops 0xffffffc081339fb4
-__put_cred 0xffffffc080145dc8
 commit_creds 0xffffffc08026f094
 __stack_chk_fail 0xffffffc081337428
 __init_swait_queue_head 0xffffffc0800ef26c
@@ -43,8 +43,6 @@ kick_all_cpus_sync 0xffffffc080302418
 strnlen 0xffffffc080267670
 sized_strscpy 0xffffffc080130550
 __fortify_panic 0xffffffc08010ce00
-__rcu_read_lock 0xffffffc0800aef60
-__rcu_read_unlock 0xffffffc0800af044
 strncpy_from_user_nofault 0xffffffc080326998
 strncpy_from_user 0xffffffc080143e68
 get_unused_fd_flags 0xffffffc080167c0c
@@ -55,7 +53,6 @@ __arm64_sys_close 0xffffffc08021d734
 put_unused_fd 0xffffffc0801475f0
 __check_object_size 0xffffffc080143254
 __arch_copy_to_user 0xffffffc08026b900
-snprintf 0xffffffc080110210
 kallsyms_lookup_size_offset 0xffffffc0805703bc
 _raw_spin_lock_irq 0xffffffc081349554
 _raw_spin_unlock_irq 0xffffffc0813496e4
@@ -77,6 +74,8 @@ tasklist_lock 0xffffffc0826f6040
 _raw_read_lock 0xffffffc081349838
 init_task 0xffffffc08270da40
 _raw_read_unlock 0xffffffc081349a1c
+__rcu_read_lock 0xffffffc0800aef60
+__rcu_read_unlock 0xffffffc0800af044
 get_task_cred 0xffffffc0800e7d58
 find_task_by_vpid 0xffffffc0801ca2a8
 init_mm 0xffffffc0827d5c00
@@ -153,6 +152,7 @@ task_work_add 0xffffffc0802d4098
 strsep 0xffffffc0800e697c
 kstrtouint 0xffffffc0802d8908
 iterate_dir 0xffffffc08071e508
+snprintf 0xffffffc080110210
 kvfree_call_rcu 0xffffffc080144a84
 find_vpid 0xffffffc080188230
 kernel_write 0xffffffc08070c540

@@ -165,7 +165,6 @@ private fun MagicRootApp() {
     val managers by ExploitController.managers.collectAsState()
     val selectedManager by ExploitController.selectedManager.collectAsState()
     val disableModules by ExploitController.disableModules.collectAsState()
-    val autoSoftReboot by ExploitController.autoSoftReboot.collectAsState()
 
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var showClean by remember { mutableStateOf(false) }
@@ -173,7 +172,7 @@ private fun MagicRootApp() {
     var warningManager by remember { mutableStateOf<SuManager?>(null) }
     var showTheme by remember { mutableStateOf(false) }
     var showExploitPicker by remember { mutableStateOf(false) }
-    var showDisclaimer by remember { mutableStateOf(true) }
+    var showDisclaimer by remember { mutableStateOf(!prefs.getBoolean("disclaimer_accepted", false)) }
     var disclaimerCountdown by remember { mutableIntStateOf(5) }
     LaunchedEffect(showDisclaimer) {
         if (showDisclaimer) {
@@ -185,12 +184,55 @@ private fun MagicRootApp() {
         }
     }
     var showProfilePicker by remember { mutableStateOf(false) }
-    var exploitMode by rememberSaveable { mutableStateOf(prefs.getString("exploit_mode", "98260") ?: "98260") }
+    var verifyKind by remember { mutableStateOf<VerifyKind?>(null) }
+    var testedBy by remember {
+        mutableStateOf(
+            prefs.getString("tested_by", "")?.takeIf { it.isNotBlank() }
+                ?: prefs.getString("tg_user", "") ?: ""
+        )
+    }
+    var exploitMode by rememberSaveable { mutableStateOf(prefs.getString("exploit_mode", "auto") ?: "auto") }
     var selectedProfile by rememberSaveable { mutableStateOf(prefs.getString("profile_override", "auto") ?: "auto") }
 
+    // Automation: resolve "auto" from the running kernel.
     LaunchedEffect(Unit) {
+        if (exploitMode == "auto") exploitMode = autoExploitMode()
+    }
+    LaunchedEffect(exploitMode, selectedProfile) {
         ExploitController.exploitMode = exploitMode
         ExploitController.profileOverride = selectedProfile
+        prefs.edit().putString("exploit_mode", exploitMode)
+            .putString("profile_override", selectedProfile).apply()
+    }
+
+    val startChain: () -> Unit = {
+        if (shizukuStatus != ShizukuStatus.GRANTED) ExploitController.requestShizuku()
+        else ExploitController.autoRoot()
+    }
+
+    val autoMatch = remember(exploitMode) { detectAutoProfile(exploitMode) }
+    val activeProfile = remember(exploitMode, selectedProfile) {
+        val key = if (selectedProfile == "auto") autoMatch.key else selectedProfile
+        profileOptions(exploitMode).firstOrNull { it.key == key }
+    }
+    val rootGranted = outcome == RunOutcome.ROOTED ||
+        logs.any { it.message.contains("KSU_CHAIN_OK") || it.message.contains("ROOT DONE") } ||
+        ExploitController.rootActive()
+    val profileMeta = activeProfile?.let { p ->
+        listOfNotNull(
+            p.family.takeIf { it.isNotBlank() && it != "Auto" },
+            socFor(p),
+            p.android.takeIf { it.isNotBlank() && it != "-" }?.let { "target $it" }
+        ).joinToString(" · ")
+    } ?: ""
+    val profileLabel = if (selectedProfile == "auto") autoMatch.label else selectedProfile
+    val profileKernel = when {
+        selectedProfile == "auto" ->
+            autoMatch.release.takeIf { it != "unknown" }
+                ?: (System.getProperty("os.version") ?: "unknown")
+        exploitMode == "99491" ->
+            ExploitController.profileRelease(selectedProfile) ?: selectedProfile
+        else -> selectedProfile
     }
 
     BackHandler(enabled = tab != 0) { tab = 0 }
@@ -214,34 +256,36 @@ private fun MagicRootApp() {
                 label = "page"
             ) { page ->
                 when (page) {
-                    0 -> RootScreen(
-                        busy = busy,
+                    0 -> MinimalRootScreen(
                         version = appVersion(context),
+                        busy = busy,
                         shizukuStatus = shizukuStatus,
-                        managers = managers,
-                        selectedManager = selectedManager,
-                        disableModules = disableModules,
-                        autoSoftReboot = autoSoftReboot,
                         exploitMode = exploitMode,
                         selectedProfile = selectedProfile,
-                        logs = logs,
-                        onGrant = { ExploitController.requestShizuku() },
-                        onDeploy = { ExploitController.deploy() },
-                        onRun = { ExploitController.run() },
-                        onClean = { showClean = true },
+                        profileKernel = profileKernel,
+                        profileLabel = profileLabel,
+                        profileModel = activeProfile?.model?.takeIf { it.isNotBlank() }
+                            ?: autoMatch.label,
+                        profileMeta = profileMeta,
+                        profileVerified = activeProfile?.verified,
+                        rootGranted = rootGranted,
+                        profileNote = activeProfile?.note,
+                        managerLabel = selectedManager?.label ?: "Auto",
                         onPickManager = {
                             ExploitController.refreshSuManagers()
                             showManagers = true
                         },
-                        onOpenManager = { ExploitController.openKernelSu(context) },
-                        onToggleModules = {
-                            ExploitController.setDisableModules(!disableModules)
-                        },
-                        onToggleAutoSoftReboot = {
-                            ExploitController.setAutoSoftReboot(!autoSoftReboot)
-                        },
+                        onVerify = { verifyKind = VerifyKind.VERIFY },
+                        onReport = { verifyKind = VerifyKind.REPORT },
+                        logs = logs,
+                        onGrant = { ExploitController.requestShizuku() },
+                        onDeploy = { ExploitController.deploy() },
+                        onRun = { ExploitController.run() },
+                        onAuto = startChain,
                         onPickExploit = { showExploitPicker = true },
                         onPickProfile = { showProfilePicker = true },
+                        onClean = { showClean = true },
+                        onOpenManager = { ExploitController.openKernelSu(context) },
                         onCopyLog = { ExploitController.copyLog(context) }
                     )
                     else -> InfoScreen(
@@ -252,7 +296,8 @@ private fun MagicRootApp() {
                         onThemeStyle = { themeStyle = it.id },
                         onThemeDark = { themeDark = it },
                         onThemeAmoled = { themeAmoled = it },
-                        onThemeMono = { themeMono = it }
+                        onThemeMono = { themeMono = it },
+                        testedBy = testedBy
                     )
                 }
             }
@@ -268,7 +313,10 @@ private fun MagicRootApp() {
     if (showDisclaimer) {
         DisclaimerDialog(
             countdown = disclaimerCountdown,
-            onAccept = { showDisclaimer = false },
+            onAccept = {
+                showDisclaimer = false
+                prefs.edit().putBoolean("disclaimer_accepted", true).apply()
+            },
             onClose = { (context as? android.app.Activity)?.finish() }
         )
     }
@@ -289,6 +337,59 @@ private fun MagicRootApp() {
                 showExploitPicker = false
             },
             onDismiss = { showExploitPicker = false }
+        )
+    }
+
+    verifyKind?.let { kind ->
+        VerifyDialog(
+            kind = kind,
+            fileBase = (activeProfile?.key ?: selectedProfile)
+                .replace(Regex("[^A-Za-z0-9._-]"), "_"),
+            caption = "1Root · " +
+                (if (kind == VerifyKind.VERIFY) "works" else "does not work") +
+                " · $profileLabel",
+            reportBuilder = { user, uid ->
+                VerifyReport.build(
+                    context = context,
+                    mode = exploitMode,
+                    profileKey = activeProfile?.key ?: selectedProfile,
+                    profileLabel = profileLabel,
+                    profileMeta = profileMeta,
+                    profileKernel = profileKernel,
+                    verified = activeProfile?.verified,
+                    outcome = outcome?.name ?: ExploitController.lastRun()?.outcome,
+                    lastRunInfo = ExploitController.lastRun()?.let { l ->
+                        val whenText = java.text.SimpleDateFormat(
+                            "yyyy-MM-dd HH:mm", java.util.Locale.US
+                        ).format(java.util.Date(l.time))
+                        "${l.outcome} · ${l.mode} · ${l.profile} · $whenText"
+                    } ?: "",
+                    logText = logs.joinToString("\n") { "${it.time}  ${it.message}" }
+                        .ifBlank { ExploitController.lastRun()?.log ?: "" },
+                    username = user,
+                    userId = uid,
+                    kind = kind
+                )
+            },
+            initialToken = prefs.getString("tg_token", "")?.takeIf { it.isNotBlank() }
+                ?: VerifyReport.DEFAULT_TG_TOKEN,
+            initialChat = prefs.getString("tg_chat", "")?.takeIf { it.isNotBlank() }
+                ?: VerifyReport.DEFAULT_TG_CHAT,
+            initialUser = prefs.getString("tg_user", "") ?: "",
+            initialUserId = prefs.getString("tg_uid", "") ?: "",
+            onSaveTelegram = { token, chat, user, uid ->
+                prefs.edit().putString("tg_token", token).putString("tg_chat", chat)
+                    .putString("tg_user", user).putString("tg_uid", uid).apply()
+            },
+            onVerified = { user ->
+                val names = (testedBy.split(",") + user)
+                    .map { it.trim().removePrefix("@") }
+                    .filter { it.isNotEmpty() }
+                    .distinct()
+                testedBy = names.joinToString(", ")
+                prefs.edit().putString("tested_by", testedBy).apply()
+            },
+            onDismiss = { verifyKind = null }
         )
     }
 
@@ -342,7 +443,6 @@ private fun MagicRootApp() {
     outcome?.let { result ->
         OutcomeDialog(
             outcome = result,
-            autoSoftReboot = autoSoftReboot,
             onDismiss = { ExploitController.dismissOutcome() },
             onOpenKernelSu = { ExploitController.openKernelSu(context) }
         )
@@ -357,7 +457,6 @@ private fun RootScreen(
     managers: List<SuManager>,
     selectedManager: SuManager?,
     disableModules: Boolean,
-    autoSoftReboot: Boolean,
     exploitMode: String,
     selectedProfile: String,
     logs: List<LogEntry>,
@@ -368,7 +467,6 @@ private fun RootScreen(
     onPickManager: () -> Unit,
     onOpenManager: () -> Unit,
     onToggleModules: () -> Unit,
-    onToggleAutoSoftReboot: () -> Unit,
     onPickExploit: () -> Unit,
     onPickProfile: () -> Unit,
     onCopyLog: () -> Unit
@@ -537,17 +635,6 @@ private fun RootScreen(
                 enabled = !busy,
                 onClick = onToggleModules
             )
-            ActionRow(
-                glyph = Glyph.Power,
-                title = stringResource(R.string.auto_soft_reboot),
-                subtitle = stringResource(R.string.auto_soft_reboot_subtitle),
-                trailing = if (autoSoftReboot) stringResource(R.string.action_on) else stringResource(R.string.action_off),
-                trailingColor = if (autoSoftReboot) Palette.Success else Palette.Muted,
-                iconTint = if (autoSoftReboot) Palette.Success else Palette.Muted,
-                enabled = !busy,
-                divider = false,
-                onClick = onToggleAutoSoftReboot
-            )
         }
 
         val progress = exploitProgress(logs)
@@ -684,7 +771,8 @@ private fun InfoScreen(
     onThemeStyle: (AppThemeStyle) -> Unit,
     onThemeDark: (Boolean) -> Unit,
     onThemeAmoled: (Boolean) -> Unit,
-    onThemeMono: (Boolean) -> Unit
+    onThemeMono: (Boolean) -> Unit,
+    testedBy: String = ""
 ) {
     val context = LocalContext.current
 
@@ -729,8 +817,9 @@ private fun InfoScreen(
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
-                CreditLine("woshigenm", "CVE-2026-99491 original PoC")
-                CreditLine("gsmchen", "CVE-2026-99491 Samsung S25 (SM-S936U) PoC")
+                CreditLine("woshigenm", "CVE-2026-99491 original PoC · https://github.com/woshigenm/CVE-2026-99491")
+                CreditLine("woshigenm", "CVE-2026-98260 PoC · https://github.com/woshigenm/CVE-2026-98260")
+                CreditLine("gsmchen", "CVE-2026-99491 Samsung S25 (SM-S936U) PoC · https://github.com/gsmchen/CVE-2026-99491-SAMSUNG-S25-POC")
                 CreditLine("jonrazta89", "OneSU, S26U port, and app integration")
                 Spacer(Modifier.height(10.dp))
                 Text("Thank You", textStyle(13f, Palette.Muted, FontWeight.SemiBold))
@@ -739,6 +828,15 @@ private fun InfoScreen(
                     "@fahadalijaved  @wr3cckl3ss  @Vikramaditya015",
                     textStyle(13f, Palette.TextDim, lineHeight = 19f)
                 )
+                if (testedBy.isNotBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Tested by " + testedBy.split(",").joinToString(", ") {
+                            "@" + it.trim()
+                        },
+                        textStyle(10f, Palette.Muted2, lineHeight = 14f)
+                    )
+                }
             }
         }
     }
@@ -843,72 +941,56 @@ private fun BottomNav(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.background(Palette.Surface)) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(0.5.dp)
-                .background(Palette.Line)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(Palette.Surface)
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(Palette.SurfaceHigh)
+            .padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TabPill(
+            label = stringResource(R.string.tab_root),
+            selected = selected == 0,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(0) }
         )
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            NavItem(
-                glyph = Glyph.Shield,
-                label = stringResource(R.string.tab_root),
-                selected = selected == 0,
-                modifier = Modifier.weight(1f),
-                onClick = { onSelect(0) }
-            )
-            NavItem(
-                glyph = Glyph.Info,
-                label = stringResource(R.string.tab_info),
-                selected = selected == 1,
-                modifier = Modifier.weight(1f),
-                onClick = { onSelect(1) }
-            )
-        }
+        TabPill(
+            label = stringResource(R.string.tab_info),
+            selected = selected == 1,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(1) }
+        )
     }
 }
 
 @Composable
-private fun NavItem(
-    glyph: Glyph,
+private fun TabPill(
     label: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Column(
+    Box(
         modifier
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+            .height(36.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (selected) Palette.Accent else Color.Transparent)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        DockTab(glyph, label, selected)
-    }
-}
-
-@Composable
-private fun DockTab(glyph: Glyph, label: String, selected: Boolean) {
-    GlyphIcon(
-        glyph = glyph,
-        tint = if (selected) Palette.Accent else Palette.Muted,
-        modifier = Modifier.size(22.dp)
-    )
-    Text(
-        label,
-        textStyle(
-            11f,
-            if (selected) Palette.Accent else Palette.Muted,
-            if (selected) FontWeight.SemiBold else FontWeight.Normal
+        Text(
+            label,
+            textStyle(
+                12.5f,
+                if (selected) Color.White else Palette.Muted,
+                if (selected) FontWeight.SemiBold else FontWeight.Medium
+            )
         )
-    )
+    }
 }
 
 @Composable
@@ -1026,7 +1108,7 @@ private fun profileBuildTag(key: String): String? {
     return if (tag.length == 4) tag.uppercase() else null
 }
 
-private data class ProfileOption(
+data class ProfileOption(
     val key: String,
     val family: String,
     val model: String,
@@ -1036,6 +1118,45 @@ private data class ProfileOption(
     val isNew: Boolean = false,
     val note: String? = null
 )
+
+/** Best-effort SoC label for the profile list (U/U1 models are Qualcomm US builds). */
+fun socFor(p: ProfileOption): String? {
+    val s = "${p.family} ${p.model}".uppercase()
+    val us = p.model.uppercase().contains("U")
+    return when {
+        s.contains("TAB") || s.contains("X230") || s.contains("X920") -> "Snapdragon"
+        s.contains("FOLD") || s.contains("F971") || s.contains("F976") -> "Snapdragon"
+        s.contains("S26 ULTRA") || s.contains("S948") -> "Snapdragon"
+        s.contains("S25") || s.contains("S938") || s.contains("S936") -> "Snapdragon"
+        s.contains("S24 ULTRA") || s.contains("S928") -> "Snapdragon"
+        s.contains("S23 FE") || s.contains("S916") -> "Exynos"
+        s.contains("S23") || s.contains("S911") -> "Snapdragon"
+        s.contains("S24 FE") || s.contains("S741") -> "Exynos"
+        s.contains("A55") || s.contains("A556") -> "Exynos"
+        s.contains("A56") || s.contains("A566") -> "Exynos"
+        s.contains("A36") || s.contains("A366") -> "Exynos"
+        s.contains("A16") || s.contains("A165") -> "Exynos"
+        s.contains("A24") || s.contains("A245") -> "Exynos"
+        s.contains("S26") || s.contains("S942") || s.contains("S947") ->
+            if (us) "Snapdragon" else "Exynos"
+        s.contains("S24") || s.contains("S921") || s.contains("S926") ->
+            if (us) "Snapdragon" else "Exynos"
+        else -> null
+    }
+}
+
+@Composable
+private fun TagChip(label: String, color: Color) {
+    Box(
+        Modifier
+            .padding(start = 4.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(color.copy(alpha = 0.14f))
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    ) {
+        Text(label, textStyle(9f, color.copy(alpha = 0.9f), FontWeight.Bold, letterSpacing = 0.3f))
+    }
+}
 
 @Composable
 private fun SimplePickerDialog(
@@ -1173,33 +1294,36 @@ private fun DisclaimerDialog(
     }
 }
 
-@Composable
-private fun ProfilePickerDialog(
-    exploitMode: String,
-    selected: String,
-    onSelect: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val profiles = when (exploitMode) {
+private fun profileOptions(exploitMode: String): List<ProfileOption> = when (exploitMode) {
         "99491" -> listOf(
+            ProfileOption("AZC7", "S26 Ultra", "SM-S948U / S948U1", "Android 16", "[6.12.30-android16-5-p1bbed73-abogkiS948USQS1AZC7-4k]", false, true, "Older 6.12.30 build; selected by profile name."),
+            ProfileOption("S916BAGZK4", "S23 FE", "SM-S916B", "Android 17 (One UI 9.0)", "[5.15.197-android13-8-34343818-abS916BXXSAGZK4]", false, true, "5.15 release; selected by profile name."),
             ProfileOption("auto", "Auto", "Auto-detect", "-", "Match device kernel", null),
-            ProfileOption("6.1.162-android14-11", "A55 / GKI", "SM-A556E", "Android 14", "[6.1.162-android14-11]", false),
-            ProfileOption("6.1.162-android14-11-abX230XXS8CZL2", "Tab A11+", "SM-X230 (Wi-Fi)", "Android 14", "[6.1.162-android14-11-abX230XXS8CZL2]", false, true),
-            ProfileOption("6.1.162-android14-11-abX920XXSBEZK3", "Tab S10 Ultra", "SM-X920 (Wi-Fi)", "Android 14", "[6.1.162-android14-11-abX920XXSBEZK3]", false, true),
-            ProfileOption("6.1.162-android14-11-34343818-abS921USQU6EZIF", "S24", "SM-S921U", "Android 14 (One UI 6.1)", "[6.1.162-android14-11-34343818-abS921USQU6EZIF]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
-            ProfileOption("6.1.162-android14-11-34343818-abS921USQS6EZK1", "S24", "SM-S921U", "Android 14 (One UI 6.1)", "[6.1.162-android14-11-34343818-abS921USQS6EZK1]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
-            ProfileOption("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "S24 Ultra", "SM-S928B", "Android 14", "[6.1.162-android14-11-34343818-abS928BXXS6EZK1]", false, true),
-            ProfileOption("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "S24 Ultra", "SM-S928B", "Android 14", "[6.1.162-android14-11-34343818-abS928BXXU6EZIF]", false, true),
-            ProfileOption("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "S23", "SM-S9110", "Android 13", "[5.15.197-android13-8-34343818-abS9110ZHS8GZK4]", false, true, "⚠ EXPERIMENTAL/UNVERIFIED (5.15). May panic/fail."),
+            ProfileOption("6.1.162-android14-11", "6.1 GKI", "A55 · S921B · S926B · S928B", "Varies by build", "[6.1.162-android14-11]", false),
+            ProfileOption("GKI61162", "Generic GKI", "6.1.162 · Nov 10 build", "Android 17 (One UI 9.0)", "[6.1.162-android14-11]", false, true, "Generic GKI kernel; shares uname -r with other 6.1 devices."),
+            ProfileOption("6.1.162-android14-11-abX230XXS8CZL2", "Tab A11+", "SM-X230 (Wi-Fi)", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-abX230XXS8CZL2]", false, true),
+            ProfileOption("6.1.162-android14-11-abX920XXSBEZK3", "Tab S10 Ultra", "SM-X920 (Wi-Fi)", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-abX920XXSBEZK3]", false, true),
+            ProfileOption("6.1.162-android14-11-34343818-abS921USQU6EZIF", "S24", "SM-S921U", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS921USQU6EZIF]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
+            ProfileOption("6.1.162-android14-11-34343818-abS921USQS6EZK1", "S24", "SM-S921U", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS921USQS6EZK1]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
+            ProfileOption("S921BKEZL1", "S24", "SM-S921B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11]", false, true, "Generic 6.1 release; selected by profile name."),
+            ProfileOption("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "S24 Ultra", "SM-S928B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928BXXS6EZK1]", false, true),
+            ProfileOption("6.1.162-android14-11-34343818-abS928BXXS6EZL1", "S24 Ultra", "SM-S928B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928BXXS6EZL1]", false, true),
+            ProfileOption("S928NEZL2", "S24 Ultra", "SM-S928N", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928NKSS6EZL2]", false, true, "Generic 6.1 release; selected by profile name."),
+            ProfileOption("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "S24 Ultra", "SM-S928B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928BXXU6EZIF]", false, true),
+            ProfileOption("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "S23", "SM-S9110", "Android 17 (One UI 9.0)", "[5.15.197-android13-8-34343818-abS9110ZHS8GZK4]", false, true, "⚠ EXPERIMENTAL/UNVERIFIED (5.15). May panic/fail."),
             ProfileOption("6.6.118-android15-8-34442516-user-abA366EXXSDDZK4-4k", "A36", "SM-A366E (A366EXXSDDZK4)", "Android 15", "[6.6.118-android15-8-34442516-user-abA366EXXSDDZK4-4k]", false),
             ProfileOption("6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k", "A36", "SM-A366B", "Android 15 (One UI 7)", "[6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k]", false, true, "⚠ UNVERIFIED (6.6.118). May fail/panic."),
+            ProfileOption("6.6.118-android15-8-34442516-user-abA366BXXSEDZL1-4k", "A36", "SM-A366B", "Android 15", "[6.6.118-android15-8-34442516-user-abA366BXXSEDZL1-4k]", false, true),
             ProfileOption("6.12.69-android16-6-abA165FXXSCEZL2-4k", "A16", "SM-A165F", "Android 16", "[6.12.69-android16-6-abA165FXXSCEZL2-4k]", false, true),
+            ProfileOption("6.12.69-android16-6-abA175FXXS8DZL1-4k", "A17", "SM-A175F", "Android 16", "[6.12.69-android16-6-abA175FXXS8DZL1-4k]", false, true),
+            ProfileOption("6.12.69-android16-6-abA075FXXS8DZL1-4k", "A07", "SM-A075F", "Android 16", "[6.12.69-android16-6-abA075FXXS8DZL1-4k]", false, true),
             ProfileOption("6.12.69-android16-6-abA245FXXSEGZK2-4k", "A24", "SM-A245F", "Android 16", "[6.12.69-android16-6-abA245FXXSEGZK2-4k]", false, true, "⚠ UNVERIFIED (6.12.69). May fail/panic."),
             ProfileOption("6.6.127-android15-8-abogkiS741USQS4AZL3-4k", "S24 FE", "SM-S741U", "Android 15 (One UI 8)", "[6.6.127-android15-8-abogkiS741USQS4AZL3-4k]", false),
             ProfileOption("6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k]", false, true, "⚠ UNVERIFIED (6.6.77). May fail/panic."),
             ProfileOption("6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
             ProfileOption("6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
             ProfileOption("6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k", "S25+", "SM-S936U", "Android 15 (One UI 7)", "[6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
+            ProfileOption("6.6.127-android15-8-p51d15ae-abogkiS9310ZHSFDZL1-4k", "S25", "SM-S9310", "Android 15 (One UI 7)", "[6.6.127-android15-8-p51d15ae-abogkiS9310ZHSFDZL1-4k]", false, true, "Ported from S9310 boot image. Unverified."),
             ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", "Z Fold", "SM-F971B", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k]", false, true),
             ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k", "Z Fold", "SM-F971U", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k]", false, true),
             ProfileOption("6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k", "Z Fold", "SM-F976B", "Android 16", "[6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k]", true, true),
@@ -1224,22 +1348,32 @@ private fun ProfilePickerDialog(
             ProfileOption("6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLF-4k", "S26 Ultra", "SM-S948U / S948U1", "Android 17 (One UI 9.5 Beta 3 Hotfix)", "[6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLF-4k]", true, true, "PWND · Beta 3 Hotfix (ZZLF). Verified both CVEs."),
         )
         else -> listOf(
+            ProfileOption("6.1.162-android14-11-34343818-abS928NKSS6EZL2", "S24 Ultra", "SM-S928N", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928NKSS6EZL2]", false, true),
+            ProfileOption("5.15.197-android13-8-34343818-abS916BXXSAGZK4", "S23 FE", "SM-S916B", "Android 17 (One UI 9.0)", "[5.15.197-android13-8-34343818-abS916BXXSAGZK4]", false, true),
+            ProfileOption("6.12.58-android16-6-pd9efb97-abogkiF971BXXS4AZK5-4k", "Z Fold", "SM-F971B", "Android 16", "[6.12.58-android16-6-pd9efb97-abogkiF971BXXS4AZK5-4k]", false, true),
+            ProfileOption("6.12.69-android16-6-pef2bbf9-abogkiS942BXXU7ZZLF-4k", "S26", "SM-S942B", "Android 17 (One UI 9.5 Beta 3 Hotfix)", "[6.12.69-android16-6-pef2bbf9-abogkiS942BXXU7ZZLF-4k]", false, true),
+            ProfileOption("6.12.58-android16-6-g142ddad31e60-abogki576095858-4k", "6.12.58 GKI", "Unattributed", "Android 16", "[6.12.58-android16-6-g142ddad31e60-abogki576095858-4k]", false, true),
+            ProfileOption("6.12.58-android16-6-g3a7ac1674240-abogki541502914-4k", "6.12.58 GKI", "Unattributed", "Android 16", "[6.12.58-android16-6-g3a7ac1674240-abogki541502914-4k]", false, true),
             ProfileOption("auto", "Auto", "Auto-detect", "-", "Match device kernel", null),
-            ProfileOption("6.1.162-android14-11", "A55 / GKI", "SM-A556E / A566x", "Android 14", "[6.1.162-android14-11]", true),
-            ProfileOption("6.1.162-android14-11-abX230XXS8CZL2", "Tab A11+", "SM-X230 (Wi-Fi)", "Android 14", "[6.1.162-android14-11-abX230XXS8CZL2]", false, true),
-            ProfileOption("6.1.162-android14-11-abX920XXSBEZK3", "Tab S10 Ultra", "SM-X920 (Wi-Fi)", "Android 14", "[6.1.162-android14-11-abX920XXSBEZK3]", false, true),
-            ProfileOption("6.1.162-android14-11-34343818-abS921USQU6EZIF", "S24", "SM-S921U", "Android 14 (One UI 6.1)", "[6.1.162-android14-11-34343818-abS921USQU6EZIF]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
-            ProfileOption("6.1.162-android14-11-34343818-abS921USQS6EZK1", "S24", "SM-S921U", "Android 14 (One UI 6.1)", "[6.1.162-android14-11-34343818-abS921USQS6EZK1]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
-            ProfileOption("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "S24 Ultra", "SM-S928B", "Android 14", "[6.1.162-android14-11-34343818-abS928BXXS6EZK1]", false, true),
-            ProfileOption("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "S24 Ultra", "SM-S928B", "Android 14", "[6.1.162-android14-11-34343818-abS928BXXU6EZIF]", false, true),
-            ProfileOption("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "S23", "SM-S9110", "Android 13", "[5.15.197-android13-8-34343818-abS9110ZHS8GZK4]", false, true, "⚠ EXPERIMENTAL/UNVERIFIED (5.15). May panic/fail."),
+            ProfileOption("6.1.162-android14-11", "6.1 GKI", "A55 · S921B · S926B · S928B", "Varies by build", "[6.1.162-android14-11]", true),
+            ProfileOption("6.1.162-android14-11-abX230XXS8CZL2", "Tab A11+", "SM-X230 (Wi-Fi)", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-abX230XXS8CZL2]", false, true),
+            ProfileOption("6.1.162-android14-11-abX920XXSBEZK3", "Tab S10 Ultra", "SM-X920 (Wi-Fi)", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-abX920XXSBEZK3]", false, true),
+            ProfileOption("6.1.162-android14-11-34343818-abS921USQU6EZIF", "S24", "SM-S921U", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS921USQU6EZIF]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
+            ProfileOption("6.1.162-android14-11-34343818-abS921USQS6EZK1", "S24", "SM-S921U", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS921USQS6EZK1]", false, true, "⚠ UNVERIFIED (6.1.162). May fail/panic."),
+            ProfileOption("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "S24 Ultra", "SM-S928B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928BXXS6EZK1]", false, true),
+            ProfileOption("6.1.162-android14-11-34343818-abS928BXXS6EZL1", "S24 Ultra", "SM-S928B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928BXXS6EZL1]", false, true),
+            ProfileOption("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "S24 Ultra", "SM-S928B", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928BXXU6EZIF]", false, true),
+            ProfileOption("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "S23", "SM-S9110", "Android 17 (One UI 9.0)", "[5.15.197-android13-8-34343818-abS9110ZHS8GZK4]", false, true, "⚠ EXPERIMENTAL/UNVERIFIED (5.15). May panic/fail."),
             ProfileOption("6.6.127-android15-8-abA566BXXUEDZJ1-4k", "A56", "SM-A566B", "Android 15 (One UI 8)", "[6.6.127-android15-8-abA566BXXUEDZJ1-4k]", true),
+            ProfileOption("6.6.127-android15-8-abA566BXXSGDZL1-4k", "A56", "SM-A566B", "Android 15 (One UI 8)", "[6.6.127-android15-8-abA566BXXSGDZL1-4k]", false, true),
             ProfileOption("6.6.127-android15-8-abogkiS741USQS4AZL3-4k", "S24 FE", "SM-S741U", "Android 15 (One UI 8)", "[6.6.127-android15-8-abogkiS741USQS4AZL3-4k]", true),
             ProfileOption("6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k]", false, true, "⚠ UNVERIFIED (6.6.77). May fail/panic."),
             ProfileOption("6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k]", false, true),
             ProfileOption("6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k", "S25 Ultra", "SM-S938B", "Android 15 (One UI 7)", "[6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
             ProfileOption("6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k", "S25+", "SM-S936U", "Android 15 (One UI 7)", "[6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k]", false, true, "⚠ UNVERIFIED (6.6.127). May fail/panic."),
+            ProfileOption("6.6.127-android15-8-p51d15ae-abogkiS9310ZHSFDZL1-4k", "S25", "SM-S9310", "Android 15 (One UI 7)", "[6.6.127-android15-8-p51d15ae-abogkiS9310ZHSFDZL1-4k]", false, true, "Ported from S9310 boot image. Unverified."),
             ProfileOption("6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k", "A36", "SM-A366B", "Android 15 (One UI 7)", "[6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k]", false, true),
+            ProfileOption("6.6.118-android15-8-34442516-user-abA366BXXSEDZL1-4k", "A36", "SM-A366B", "Android 15", "[6.6.118-android15-8-34442516-user-abA366BXXSEDZL1-4k]", false, true),
             ProfileOption("6.12.69-android16-6-abA165FXXSCEZL2-4k", "A16", "SM-A165F", "Android 16", "[6.12.69-android16-6-abA165FXXSCEZL2-4k]", false, true),
             ProfileOption("6.12.69-android16-6-abA245FXXSEGZK2-4k", "A24", "SM-A245F", "Android 16", "[6.12.69-android16-6-abA245FXXSEGZK2-4k]", false, true),
             ProfileOption("6.12.38-android16-5-gfde7767f6ef6-abogki481467632-4k", "S26 Ultra", "SM-S948 (S26U)", "Android 16", "[6.12.38-android16-5-gfde7767f6ef6-abogki481467632-4k]", false),
@@ -1257,11 +1391,20 @@ private fun ProfilePickerDialog(
             ProfileOption("6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLF-4k", "S26 Ultra", "SM-S948B", "Android 17 (One UI 9.5 Beta 3 Hotfix)", "[6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLF-4k]", true, true, "PWND · Beta 3 Hotfix (ZZLF). 98260 verified. Use only if same uname -r/build."),
             ProfileOption("6.12.69-android16-6-p79489ee-abogkiS948NKSU7ZZLF-4k", "S26 Ultra", "SM-S948N", "Android 17 (One UI 9.5 Beta 3 Hotfix)", "[6.12.69-android16-6-p79489ee-abogkiS948NKSU7ZZLF-4k]", true, true, "PWND · Beta 3 Hotfix (ZZLF). 98260 verified. Use only if same uname -r/build."),
             ProfileOption("6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL3-4k", "S26 Ultra", "SM-S948U / S948U1", "Android 16", "[6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL3-4k]", false, true, "Uses S948U BZL3 profile. Use only if same uname -r/build."),
-            ProfileOption("6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k", "S26 Ultra", "SM-S948U / S948U1", "Android 16", "[6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k]", false, true, "Uses S948U BZL5 profile. Use only if same uname -r/build."),
+            ProfileOption("6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k", "S26 Ultra", "SM-S948U / S948U1", "Android 16", "[6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k]", true, false, "Verified on S948U1 BZL5. Use only if same uname -r/build."),
             ProfileOption("6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLC-4k", "S26 Ultra", "SM-S948U / S948U1", "Android 17 (One UI 9.5 Beta 3)", "[6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLC-4k]", true, false, "Uses S948U ZZLC profile. Use only if same uname -r/build."),
             ProfileOption("6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLF-4k", "S26 Ultra", "SM-S948U / S948U1", "Android 17 (One UI 9.5 Beta 3 Hotfix)", "[6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLF-4k]", true, true, "PWND · Beta 3 Hotfix (ZZLF). Verified both CVEs."),
         )
-    }
+}
+
+@Composable
+private fun ProfilePickerDialog(
+    exploitMode: String,
+    selected: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val profiles = profileOptions(exploitMode)
     val detected = detectAutoProfile(exploitMode)
     val orderedProfiles = run {
         val auto = profiles.firstOrNull { it.key == "auto" }
@@ -1299,11 +1442,12 @@ private fun ProfilePickerDialog(
             fun ProfileRow(p: ProfileOption, indent: Boolean = false) {
                 val isSelected = p.key == selected
                 val isDetected = detected.key != null && p.key == detected.key
+                val soc = socFor(p)
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(start = if (indent) 14.dp else 0.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .padding(start = if (indent) 12.dp else 0.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .background(
                             when {
                                 isSelected -> Palette.Accent.copy(alpha = 0.10f)
@@ -1312,143 +1456,43 @@ private fun ProfilePickerDialog(
                             }
                         )
                         .clickable { onSelect(p.key) }
-                        .padding(horizontal = 10.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.Top
+                        .padding(horizontal = 10.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        when (p.verified) {
-                            true -> "✓"
-                            false -> "✕"
-                            null -> "•"
-                        },
-                        textStyle(16f, when (p.verified) {
-                            true -> Palette.Success
-                            false -> Palette.Danger
-                            null -> Palette.Accent
+                        if (isSelected) "●" else if (isDetected) "◉" else "○",
+                        textStyle(10f, when {
+                            isSelected -> Palette.Accent
+                            isDetected -> Palette.Success
+                            else -> Palette.Muted2
                         }, FontWeight.Bold),
-                        modifier = Modifier.padding(top = 1.dp, end = 10.dp)
+                        modifier = Modifier.padding(end = 8.dp)
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "${p.family} · ${p.model}",
-                            textStyle(13f, if (isSelected) Palette.Accent else Palette.Text, FontWeight.SemiBold)
+                            p.family,
+                            textStyle(12.5f, if (isSelected) Palette.Accent else Palette.Text, FontWeight.Medium)
                         )
-                        val buildTag = profileBuildTag(p.key)
-                        val androidTag = Regex("Android\\s*(\\d+)").find(p.android)?.groupValues?.get(1)?.let { "A$it" }
-                        val oneUiTag = Regex("One UI\\s*([0-9.]+(?:\\s*Beta\\s*\\d+)?)", RegexOption.IGNORE_CASE).find(p.android)?.groupValues?.get(1)?.let { "UI$it" }
-                        Spacer(Modifier.height(4.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (buildTag != null) {
-                                val pulse = rememberInfiniteTransition(label = "tagPulse")
-                                val glow by pulse.animateFloat(
-                                    initialValue = 0.55f,
-                                    targetValue = 1f,
-                                    animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-                                    label = "tagGlow"
-                                )
-                                val tagColor = when {
-                                    buildTag.endsWith("ZL5") || buildTag.endsWith("ZL3") -> Color(0xFF38BDF8)
-                                    buildTag.endsWith("ZLC") -> Color(0xFFA78BFA)
-                                    buildTag.endsWith("ZK4") || buildTag.endsWith("ZK1") -> Color(0xFFF59E0B)
-                                    buildTag.endsWith("ZL2") -> Color(0xFF34D399)
-                                    else -> Palette.Accent
-                                }
-                                Box(
-                                    Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(tagColor.copy(alpha = 0.14f * glow + 0.06f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(buildTag, textStyle(9f, tagColor.copy(alpha = 0.75f + 0.25f * glow), FontWeight.Bold, letterSpacing = 0.4f))
-                                }
-                                Spacer(Modifier.width(4.dp))
-                            }
-                            if (androidTag != null) {
-                                Box(
-                                    Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Color(0xFF22C55E).copy(alpha = 0.14f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(androidTag, textStyle(9f, Color(0xFF4ADE80), FontWeight.Bold, letterSpacing = 0.3f))
-                                }
-                                Spacer(Modifier.width(4.dp))
-                            }
-                            if (oneUiTag != null) {
-                                Box(
-                                    Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Color(0xFFF472B6).copy(alpha = 0.14f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(oneUiTag, textStyle(9f, Color(0xFFF9A8D4), FontWeight.Bold, letterSpacing = 0.3f))
-                                }
-                                Spacer(Modifier.width(4.dp))
-                            }
-                            if (p.family.contains("Tab", ignoreCase = true) || p.model.contains("Tab", ignoreCase = true)) {
-                                Box(
-                                    Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Color(0xFF06B6D4).copy(alpha = 0.14f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text("TAB", textStyle(9f, Color(0xFF67E8F9), FontWeight.Bold, letterSpacing = 0.3f))
-                                }
-                                Spacer(Modifier.width(4.dp))
-                            }
-                            if (p.note?.contains("PWND", ignoreCase = true) == true || p.kernel.contains("ZZLF")) {
-                                val pulseX = rememberInfiniteTransition(label = "pwndPulse")
-                                val glowX by pulseX.animateFloat(
-                                    initialValue = 0.35f,
-                                    targetValue = 1f,
-                                    animationSpec = infiniteRepeatable(tween(650, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-                                    label = "pwndGlow"
-                                )
-                                Box(
-                                    Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Color(0xFFEF4444).copy(alpha = 0.18f * glowX + 0.08f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text("PWND", textStyle(9f, Color(0xFFFCA5A5).copy(alpha = 0.75f + 0.25f * glowX), FontWeight.Bold, letterSpacing = 0.4f))
-                                }
-                                Spacer(Modifier.width(4.dp))
-                            }
-                            if (p.isNew) {
-                                val pulseN = rememberInfiniteTransition(label = "newPulse")
-                                val glowN by pulseN.animateFloat(
-                                    initialValue = 0.45f,
-                                    targetValue = 1f,
-                                    animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-                                    label = "newGlow"
-                                )
-                                Box(
-                                    Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Palette.Accent.copy(alpha = 0.14f * glowN + 0.06f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text("NEW", textStyle(9f, Palette.Accent.copy(alpha = 0.7f + 0.3f * glowN), FontWeight.Bold, letterSpacing = 0.4f))
-                                }
-                                Spacer(Modifier.width(4.dp))
-                            }
-                            if (isDetected) {
-                                Text("DETECTED", textStyle(9f, Palette.Success, FontWeight.Bold, letterSpacing = 0.4f))
-                            }
-                        }
-                        Spacer(Modifier.height(2.dp))
-                        Text(p.android, textStyle(11f, Palette.Muted))
-                        Text(p.kernel, textStyle(10f, Palette.Muted2, family = MonoFamily, lineHeight = 13f))
-                        if (p.note != null) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(p.note, textStyle(10f, Palette.Warn, FontWeight.SemiBold, lineHeight = 13f))
+                        if (p.model.isNotBlank() && p.model != p.family) {
+                            Text(p.model, textStyle(10.5f, Palette.Muted, lineHeight = 13f))
                         }
                     }
-                    if (isSelected) {
-                        Text("●", textStyle(10f, Palette.Accent, FontWeight.Bold), modifier = Modifier.padding(start = 8.dp, top = 4.dp))
+                    if (soc != null) {
+                        TagChip(
+                            soc,
+                            if (soc == "Snapdragon") Color(0xFFEF4444) else Color(0xFF3B82F6)
+                        )
+                    }
+                    if (!p.kernel.contains("abogki") &&
+                        Regex("\\d+\\.\\d+\\.\\d+-android\\d+-\\d+").containsMatchIn(p.kernel)
+                    ) {
+                        TagChip("GKI", Color(0xFF06B6D4))
+                    }
+                    profileBuildTag(p.key)?.let { TagChip(it, Palette.Accent) }
+                    Regex("Android\\s*(\\d+)").find(p.android)?.groupValues?.get(1)?.let {
+                        TagChip("A$it", Color(0xFF22C55E))
                     }
                 }
-                Spacer(Modifier.height(4.dp))
             }
 
             val autoRow = profiles.firstOrNull { it.key == "auto" }
@@ -1463,7 +1507,7 @@ private fun ProfilePickerDialog(
             fun isExpanded(name: String, items: List<ProfileOption>): Boolean {
                 val hasSelected = items.any { it.key == selected }
                 val hasDetected = detected.key != null && items.any { it.key == detected.key }
-                return expanded.value[name] ?: (hasSelected || hasDetected)
+                return expanded.value[name] ?: true
             }
             fun toggleExpanded(name: String, items: List<ProfileOption>) {
                 val current = isExpanded(name, items)
@@ -1579,7 +1623,6 @@ private fun ConfirmCleanDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 @Composable
 private fun OutcomeDialog(
     outcome: RunOutcome,
-    autoSoftReboot: Boolean,
     onDismiss: () -> Unit,
     onOpenKernelSu: () -> Unit
 ) {
@@ -1631,10 +1674,7 @@ private fun OutcomeDialog(
                 Text(
                     when (outcome) {
                         RunOutcome.ROOTED ->
-                            stringResource(
-                                if (autoSoftReboot) R.string.outcome_message_rooted_auto
-                                else R.string.outcome_message_rooted
-                            )
+                            stringResource(R.string.outcome_message_rooted)
                         RunOutcome.PARKED ->
                             stringResource(R.string.outcome_message_parked)
                         RunOutcome.FAILED ->
@@ -1682,21 +1722,33 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
 
     data class P(val key: String, val label: String, val verHint: String?, val modelHint: String?, val verified98260: Boolean?, val verified99491: Boolean?)
     val profiles = listOf(
+        P("5.15.197-android13-8-34343818-abS916BXXSAGZK4", "SM-S916B (S23 FE)", null, "S916", false, false),
+        P("6.12.30-android16-5-p1bbed73-abogkiS948USQS1AZC7-4k", "SM-S948U/S948U1 (S26 Ultra)", null, "S948", false, false),
+        P("6.12.58-android16-6-pd9efb97-abogkiF971BXXS4AZK5-4k", "SM-F971B (Z Fold)", null, "F971", false, false),
+        P("6.12.69-android16-6-pef2bbf9-abogkiS942BXXU7ZZLF-4k", "SM-S942B (S26)", null, "S942", false, false),
+        P("6.12.58-android16-6-g142ddad31e60-abogki576095858-4k", "6.12.58 (unattributed)", null, null, false, false),
+        P("6.12.58-android16-6-g3a7ac1674240-abogki541502914-4k", "6.12.58 (unattributed)", null, null, false, false),
         P("5.15.197-android13-8-34343818-abS9110ZHS8GZK4", "SM-S9110 (S23)", null, "S911", false, false),
         P("6.1.162-android14-11-abX230XXS8CZL2", "SM-X230 (Tab A11+)", null, "X230", false, false),
         P("6.1.162-android14-11-abX920XXSBEZK3", "SM-X920 (Tab S10 Ultra)", null, "X920", false, false),
         P("6.1.162-android14-11-34343818-abS921USQU6EZIF", "SM-S921U (S24)", null, "S921", false, false),
         P("6.1.162-android14-11-34343818-abS921USQS6EZK1", "SM-S921U (S24)", null, "S921", false, false),
+        P("6.1.162-android14-11", "SM-S921B (S24)", "#1 SMP PREEMPT Mon Dec  7 06:43:18 UTC 2026", "S921", false, false),
         P("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "SM-S928B (S24 Ultra)", null, "S928", false, false),
+        P("6.1.162-android14-11-34343818-abS928BXXS6EZL1", "SM-S928B (S24 Ultra)", null, "S928", false, false),
+        P("6.1.162-android14-11-34343818-abS928NKSS6EZL2", "SM-S928N (S24 Ultra)", null, "S928", false, false),
         P("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "SM-S928B (S24 Ultra)", null, "S928", false, false),
         P("6.6.127-android15-8-abA566BXXUEDZJ1-4k", "SM-A566B (A56)", null, "A566", true, false),
+        P("6.6.127-android15-8-abA566BXXSGDZL1-4k", "SM-A566B (A56)", null, "A566", false, false),
         P("6.6.127-android15-8-abogkiS741USQS4AZL3-4k", "SM-S741U (S24 FE)", null, "S741", true, false),
         P("6.6.77-android15-8-31998796-abogkiS938BXXU5BYI3-4k", "SM-S938B (S25 Ultra)", null, "S938", false, false),
         P("6.6.127-android15-8-p51d15ae-abogkiS938BXXSEDZL1-4k", "SM-S938B (S25 Ultra)", null, "S938", false, false),
         P("6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCDZIF-4k", "SM-S938B (S25 Ultra)", null, "S938", false, false),
         P("6.6.127-android15-8-pe50fe77-abogkiS936USQSEDZK6-4k", "SM-S936U (S25+)", null, "S936", false, false),
+        P("6.6.127-android15-8-p51d15ae-abogkiS9310ZHSFDZL1-4k", "SM-S9310 (S25)", null, "S9310", false, false),
         P("6.6.118-android15-8-34442516-user-abA366EXXSDDZK4-4k", "SM-A366E (A36)", null, "A366", false, false),
         P("6.6.118-android15-8-34442516-user-abA366BXXSDDZK4-4k", "SM-A366B (A36)", null, "A366", false, false),
+        P("6.6.118-android15-8-34442516-user-abA366BXXSEDZL1-4k", "SM-A366B (A36)", null, "A366", false, false),
         P("6.12.38-android16-5-gfde7767f6ef6-abogki481467632-4k", "SM-S948 (S26 Ultra)", null, "S948", false, false),
         P("6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", "SM-F971B (Z Fold)", null, "F971", false, false),
         P("6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k", "SM-F971U (Z Fold)", null, "F971", false, false),
@@ -1711,6 +1763,8 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
         P("6.12.69-android16-6-p84ec37b-abogkiS947USQS7BZL5-4k", "SM-S947U/S947U1 (S26+)", null, "S947", false, false),
         P("6.12.69-android16-6-p79489ee-abogkiS947USQU7ZZLF-4k", "SM-S947U/S947U1 (S26+ Beta 3 Hotfix)", null, "S947", true, false),
         P("6.12.69-android16-6-abA165FXXSCEZL2-4k", "SM-A165F (A16)", null, "A165", false, false),
+        P("6.12.69-android16-6-abA175FXXS8DZL1-4k", "SM-A175F (A17)", null, "A175", false, false),
+        P("6.12.69-android16-6-abA075FXXS8DZL1-4k", "SM-A075F (A07)", null, "A075", false, false),
         P("6.12.69-android16-6-abA245FXXSEGZK2-4k", "SM-A245F (A24)", null, "A245", false, false),
         P("6.12.69-android16-6-p84ec37b-abogkiS948BXXS7BZL3-4k", "SM-S948B (S26 Ultra)", null, "S948", false, true),
         P("6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k", "SM-S948B (S26 Ultra)", null, "S948", false, false),
@@ -1719,12 +1773,13 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
         P("6.12.69-android16-6-p84ec37b-abogkiS948NKSS7BZL5-4k", "SM-S948N (S26 Ultra)", null, "S948", false, false),
         P("6.12.69-android16-6-p79489ee-abogkiS948NKSU7ZZLF-4k", "SM-S948N (S26 Ultra Beta 3 Hotfix)", null, "S948", true, false),
         P("6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL3-4k", "SM-S948U/S948U1 (S26 Ultra)", null, "S948", false, false),
-        P("6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k", "SM-S948U/S948U1 (S26 Ultra)", null, "S948", false, true),
+        P("6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k", "SM-S948U/S948U1 (S26 Ultra)", null, "S948", true, true),
         P("6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLC-4k", "SM-S948U/S948U1 (S26 Ultra)", null, "S948", true, true),
         P("6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLF-4k", "SM-S948U/S948U1 (S26 Ultra Beta 3 Hotfix)", null, "S948", true, true),
         P("6.1.162-android14-11", "SM-A556E (A55 GKI)", "#1 SMP PREEMPT Fri Oct  3 09:30:15 UTC 2025", "A556", true, false),
         P("6.1.162-android14-11", "SM-A566B (A56 GKI)", "#1 SMP PREEMPT Fri Oct  9 05:31:23 UTC 2026", "A566", true, false),
         P("6.1.162-android14-11", "SM-S926B (S24+)", "#1 SMP PREEMPT Mon Dec  7 05:40:56 UTC 2026", "S926", false, false),
+        P("6.1.162-android14-11", "Generic GKI 6.1 (Nov 10)", "#1 SMP PREEMPT Tue Nov 10 01:40:05 UTC 2026", null, false, false),
     )
 
     val byRelease = profiles.filter { release == it.key }
@@ -1743,6 +1798,11 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
     } else {
         AutoProfileMatch(null, "No matching profile", null, release)
     }
+}
+
+private fun autoExploitMode(): String {
+    val release = System.getProperty("os.version") ?: return "98260"
+    return if (release.startsWith("6.12.")) "99491" else "98260"
 }
 
 private fun resolveAutoProfileLabel(exploitMode: String): String {

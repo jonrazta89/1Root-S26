@@ -1,14 +1,14 @@
 # format: 1
 # kernel_release: 6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k
-# symbol_count: 259
+# symbol_count: 251
 # note: link-time VAs; ko_patch adds the boot slide
 _printk 0xffffffc0800cedbc
 prepare_creds 0xffffffc08018a7d4
+alt_cb_patch_nops 0xffffffc0812f3118
+__put_cred 0xffffffc08028b6e8
 kobject_del 0xffffffc0812e6240
 synchronize_rcu 0xffffffc0802f41fc
 param_ops_bool 0xffffffc081361188
-alt_cb_patch_nops 0xffffffc0812f3118
-__put_cred 0xffffffc08028b6e8
 commit_creds 0xffffffc0802e43b4
 __stack_chk_fail 0xffffffc0812f0b90
 __init_swait_queue_head 0xffffffc08013c088
@@ -43,8 +43,6 @@ kick_all_cpus_sync 0xffffffc0802f0af4
 strnlen 0xffffffc080270ab8
 sized_strscpy 0xffffffc08013d798
 __fortify_panic 0xffffffc08004c814
-__rcu_read_lock 0xffffffc0800ed284
-__rcu_read_unlock 0xffffffc0800ed7e0
 strncpy_from_user_nofault 0xffffffc0802e2c24
 strncpy_from_user 0xffffffc080159c6c
 get_unused_fd_flags 0xffffffc0800c47e4
@@ -55,7 +53,6 @@ __arm64_sys_close 0xffffffc08022bf94
 put_unused_fd 0xffffffc080159848
 __check_object_size 0xffffffc08015a0e8
 __arch_copy_to_user 0xffffffc08024f700
-snprintf 0xffffffc0801500f8
 kallsyms_lookup_size_offset 0xffffffc0805323ac
 _raw_spin_lock_irq 0xffffffc081301f6c
 _raw_spin_unlock_irq 0xffffffc0813020fc
@@ -77,6 +74,8 @@ tasklist_lock 0xffffffc082656040
 _raw_read_lock 0xffffffc081302250
 init_task 0xffffffc08266db80
 _raw_read_unlock 0xffffffc081302428
+__rcu_read_lock 0xffffffc0800ed284
+__rcu_read_unlock 0xffffffc0800ed7e0
 get_task_cred 0xffffffc08018ce30
 find_task_by_vpid 0xffffffc0800f07b8
 init_mm 0xffffffc082735140
@@ -153,6 +152,7 @@ task_work_add 0xffffffc08026cca4
 strsep 0xffffffc080203470
 kstrtouint 0xffffffc0809fedb8
 iterate_dir 0xffffffc0802ee008
+snprintf 0xffffffc0801500f8
 kvfree_call_rcu 0xffffffc080158a78
 find_vpid 0xffffffc080116b00
 kernel_write 0xffffffc0806c3e64
@@ -253,11 +253,3 @@ audit_log_format 0xffffffc080272da8
 audit_log_end 0xffffffc08054b19c
 shmem_file_setup 0xffffffc08065c008
 init_cred 0xffffffc0826838f0
-ksys_unshare 0xffffffc080463df0
-vfree 0xffffffc0800e4430
-ktime_get_with_offset 0xffffffc0801e0ac0
-ns_to_timespec64 0xffffffc080115fa4
-uts_sem 0xffffffc082682998
-fsnotify_destroy_group 0xffffffc08070477c
-anon_inode_getfd 0xffffffc0807085b0
-mutex_trylock 0xffffffc0812fd06c

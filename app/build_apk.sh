@@ -12,7 +12,7 @@ ROOT=$(cd "$APP/.." && pwd)
 NDK=${ANDROID_NDK_HOME:-${NDK:-/opt/android-ndk-r29}}
 VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' "$APP/build.gradle.kts" | head -1)
 VER=${VER:-0.0.0}
-OUT=${OUT:-$APP/1Root-v${VER}.apk}
+OUT=${OUT:-$APP/1Root-${VER}.apk}
 
 ANDROID_NDK_HOME=$NDK sh "$APP/native/build_native.sh"
 

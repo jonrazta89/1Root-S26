@@ -49,16 +49,16 @@ import androidx.compose.ui.unit.sp
  * Supports live switching: style + dark/light + AMOLED + monochrome.
  */
 enum class AppThemeStyle(val id: String, val label: String) {
-    ONEUI("oneui", "OneUI"),
-    DFROOT("dfroot", "DFRoot"),
-    OCEAN("ocean", "Ocean"),
-    SUNSET("sunset", "Sunset"),
-    FOREST("forest", "Forest"),
+    ONEUI("oneui", "Blue"),
+    DFROOT("dfroot", "Azure"),
+    OCEAN("ocean", "Cyan"),
+    SUNSET("sunset", "Orange"),
+    FOREST("forest", "Green"),
     VIOLET("violet", "Violet"),
-    ROSE("rose", "Rose"),
-    MIDNIGHT("midnight", "Midnight"),
+    ROSE("rose", "Pink"),
+    MIDNIGHT("midnight", "Indigo"),
     GOLD("gold", "Gold"),
-    CRIMSON("crimson", "Crimson");
+    CRIMSON("crimson", "Red");
 
     companion object {
         fun fromId(id: String?): AppThemeStyle = entries.find { it.id == id } ?: ONEUI

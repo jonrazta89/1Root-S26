@@ -1,6 +1,13 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val keystoreProps = Properties().apply {
+    val f = file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -12,8 +19,8 @@ android {
         applicationId = "com.one.root"
         minSdk = 30
         targetSdk = 37
-        versionCode = 38
-        versionName = "2.2"
+        versionCode = 40
+        versionName = "3.0"
         ndk {
             abiFilters += "arm64-v8a"
         }
@@ -36,6 +43,13 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        create("release") {
+            storeFile = file(keystoreProps.getProperty("storeFile", "release.keystore"))
+            storeType = "PKCS12"
+            storePassword = keystoreProps.getProperty("storePassword")
+            keyAlias = keystoreProps.getProperty("keyAlias")
+            keyPassword = keystoreProps.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
@@ -45,7 +59,7 @@ android {
         getByName("release") {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("magicroot")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

@@ -211,6 +211,16 @@ if [ -r "$D/$SYMS_SPECIFIC" ]; then
     SYMS="$SYMS_SPECIFIC"
 fi
 if [ ! -r "$D/$SYMS" ]; then
+    # Same kernel version, different firmware tag: use the closest table.
+    KMI=$(echo "$KREL" | cut -d- -f1-2)
+    for f in "$D"/ko-syms-"$KMI"*.txt; do
+        [ -r "$f" ] || continue
+        SYMS=$(basename "$f")
+        echo "[!] no exact symbol table for $KREL; using $SYMS (kernel version match)"
+        break
+    done
+fi
+if [ ! -r "$D/$SYMS" ]; then
     echo "FAIL=missing_ko_syms ($SYMS)"
     exit 1
 fi

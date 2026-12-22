@@ -14,7 +14,7 @@ ROOT=$(cd "$APP/.." && pwd)
 NDK=${ANDROID_NDK_HOME:-/opt/android-ndk-r29}
 API=${API:-30}
 HOST_TAG=${HOST_TAG:-linux-x86_64}
-CC=$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin/aarch64-linux-android${API}-clang
+CC=${CC:-$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin/aarch64-linux-android${API}-clang}
 OUT=$APP/prebuilt/arm64-v8a
 OBJ=$OUT/obj
 

@@ -46,6 +46,17 @@
 #define R_AARCH64_CALL26 283
 #define AARCH64_NOP 0xd503201fu
 
+/* Length of the kernel version prefix (everything before the second dash),
+ * e.g. "6.12.69-android16-6" in "6.12.69-android16-6-p84ec37b-abogki...". */
+static size_t kmi_len(const char *rel)
+{
+    const char *p = strchr(rel, '-');
+
+    if (p)
+        p = strchr(p + 1, '-');
+    return p ? (size_t)(p - rel) : strlen(rel);
+}
+
 struct sec {
     uint32_t name_off, type, link, info;
     uint64_t flags, addr, off, size, align, entsize;
@@ -402,15 +413,22 @@ static int patch_symbols(uint8_t *data, size_t len, const char *syms_path,
         }
     }
 
-    /* 表头必须完整且与运行内核一致；旧格式或错配表直接失败，避免用错
-     * link 地址 patch 出可加载但引用错误的内核模块。 */
+    /* 表头必须完整；release 完全一致，或至少内核版本（KMI，前两段）一致
+     * 时才继续。固件 tag 不同但内核版本相同的表允许尝试，只打印警告，
+     * 由模块加载结果决定成败。 */
     if (hdr_format != 1 || !hdr_release_seen || hdr_count < 0) {
         set_err(err, errlen, "syms_header");
         goto out;
     }
     if (strcmp(hdr_release, kernel_release) != 0) {
-        set_err(err, errlen, "syms_release");
-        goto out;
+        size_t na = kmi_len(hdr_release), nb = kmi_len(kernel_release);
+
+        if (na == 0 || na != nb || strncmp(hdr_release, kernel_release, na) != 0) {
+            set_err(err, errlen, "syms_release");
+            goto out;
+        }
+        fprintf(stderr, "WARN=symbols:release_mismatch table=%s target=%s\n",
+                hdr_release, kernel_release);
     }
     if (hdr_count != parsed) {
         set_err(err, errlen, "syms_count");

@@ -17,7 +17,6 @@ object SuManagers {
     private const val PREFS = "su_manager"
     private const val KEY_PACKAGE = "package"
     private const val KEY_DISABLE_MODULES = "disable_modules"
-    private const val KEY_AUTO_SOFT_REBOOT = "auto_soft_reboot"
 
     // Fallbacks only for launching a manager; detection stays dynamic.
     private val KNOWN = listOf(
@@ -85,13 +84,6 @@ object SuManagers {
 
     fun setDisableModules(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_DISABLE_MODULES, enabled).apply()
-    }
-
-    fun autoSoftReboot(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_AUTO_SOFT_REBOOT, true)
-
-    fun setAutoSoftReboot(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_AUTO_SOFT_REBOOT, enabled).apply()
     }
 
     fun open(context: Context, packageName: String?): Boolean {

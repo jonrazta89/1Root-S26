@@ -1,4 +1,6 @@
 release=6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k
+name=BZL5
+build=#1 SMP PREEMPT Mon Dec  7 10:43:21 UTC 2026
 site_slide_input=0xffffffc080384890
 site_cred=0xffffffc080144bc4
 site_paranoid=0xffffffc0826fb55c
