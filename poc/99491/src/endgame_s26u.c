@@ -44,7 +44,7 @@
 /* 6.12 / 6.6 devices keep the upstream OneSU module; 6.1 kernels use the
  * rebuilt module with the RKP far-jump veneer (see build-lkm.yml). */
 #define MODULE_SHA256 \
-    "0a45fdd0e95a3bbf7776a6e404dfd4d736590ed6ef9e3b817696802839215ec2"
+    "7c3d6040c8c46c223a4e155262780f44e341c492452c68eba7b6cd13bb0819f3"
 #define MODULE_SHA256_6_1 \
     "00a4cd9a77cd3ad7089739baf646328f2b3e4e6a750aa72715f5631b2e81a6d2"
 
