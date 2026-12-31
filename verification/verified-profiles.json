@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "version": 1,
+  "updated": "2026-12-31",
+  "maintainer": "jonrazta89/1Root-S26",
+  "profiles": {
+    "S948BXXS7BZL3": {
+      "release": "6.12.69-android16-6-p84ec37b-abogkiS948BXXS7BZL3-4k",
+      "model": "SM-S948B",
+      "family": "S26 Ultra",
+      "status": "verified",
+      "cve": ["99491", "98260"],
+      "verifiedAt": "2026-12-31",
+      "evidence": ["on-device 99491 ROOT DONE + su uid=0", "CHANGELOG 3.4 TESTING"],
+      "workingReports": 1,
+      "failedReports": 0
+    },
+    "S948BXXU7ZZLF": {
+      "release": "6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLF-4k",
+      "model": "SM-S948B",
+      "family": "S26 Ultra",
+      "status": "verified",
+      "cve": ["99491", "98260"],
+      "verifiedAt": "2026-12-30",
+      "evidence": ["CHANGELOG: verified both CVEs, 99491 ROOT DONE"],
+      "workingReports": 1,
+      "failedReports": 0
+    }
+  }
+}
