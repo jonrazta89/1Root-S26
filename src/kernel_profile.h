@@ -495,6 +495,35 @@ static const struct cve98260_profile cve98260_profiles[] = {
     },
     {
         /*
+         * SM-S928U (S24 Ultra) / S928USQS6EZL3 6.1.162
+         *
+         * 6.1.162-android14-11-34343818-abS928USQS6EZL3
+         *
+         * Derived from the exact EZL3 vmlinux.elf; all 98260 constants match
+         * the S928B EZK1 6.1 layout for timer, task, cred, root_user, init
+         * pointers, selinux and defex, with the EZL3 release string added.
+         *
+         * Verified on SM-S928U (S928USQS6EZL3): 98260 reached KSU_CHAIN_OK
+         * and su -c id returned uid=0(root) u:r:ksu:s0. The EZL3 trace event
+         * IDs are supplied by run.sh for this release.
+         */
+        "6.1.162-android14-11-34343818-abS928USQS6EZL3",
+        "SM-S928U (S24 Ultra) / S928USQS6EZL3 6.1.162 (verified)",
+        1,
+        0, 0, 0, 0,
+        0xffffffc00819395cULL, 0x19395cULL,
+        0x0ULL, 0xac27cULL,
+        0xe5324ULL,
+        0xffffffc00a542618ULL,
+        0xffffffc00a280ac0ULL,
+        0xffffffc00a280830ULL,
+        0xffffffc00a281de0ULL,
+        0xffffffc00a282298ULL,
+        0x108ULL, 0xb0ULL, 0xc0ULL, 0x838ULL, 4, 1,
+        0xffffffc00a5c6d08ULL,
+    },
+    {
+        /*
          * Samsung Galaxy A55 5G (SM-A556E), A556EXXUIEZJ1.
          *
          * Derived by timer-extract from the AP boot.img:

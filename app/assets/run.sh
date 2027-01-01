@@ -254,6 +254,18 @@ fi
 # session (lifecycle.h), so it survives run.sh exiting.
 LOG="$D/run.log"
 : > "$LOG"
+# EZL3 6.1.162 trace event IDs (read from tracefs id files on this kernel).
+# Supplying them avoids the runtime probe validation bug on EZL3; keep them
+# scoped to this release so other profiles keep probing at runtime.
+case "$KREL" in
+    *S928USQS6EZL3*)
+        export CVE98260_EVENT_KMEM_ALLOC="${CVE98260_EVENT_KMEM_ALLOC:-258}"
+        export CVE98260_EVENT_KMALLOC="${CVE98260_EVENT_KMALLOC:-259}"
+        export CVE98260_EVENT_MM_PAGE_FREE="${CVE98260_EVENT_MM_PAGE_FREE:-262}"
+        export CVE98260_EVENT_MM_PAGE_ALLOC="${CVE98260_EVENT_MM_PAGE_ALLOC:-264}"
+        export CVE98260_EVENT_SCHED_PROCESS_EXEC="${CVE98260_EVENT_SCHED_PROCESS_EXEC:-101}"
+        ;;
+esac
 "$D/magicroot" > "$LOG" 2>&1 &
 launcher_pid=$!
 ok=0

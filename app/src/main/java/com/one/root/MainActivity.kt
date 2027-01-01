@@ -1349,6 +1349,7 @@ private fun profileOptions(exploitMode: String): List<ProfileOption> = when (exp
         )
         else -> listOf(
             ProfileOption("6.1.162-android14-11-34343818-abS928NKSS6EZL2", "S24 Ultra", "SM-S928N", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928NKSS6EZL2]", false, true),
+            ProfileOption("6.1.162-android14-11-34343818-abS928USQS6EZL3", "S24 Ultra", "SM-S928U", "Android 17 (One UI 9.0)", "[6.1.162-android14-11-34343818-abS928USQS6EZL3]", true, true, "Verified on SM-S928U (S928USQS6EZL3) via 98260 + OneSU. Use only on the exact build."),
             ProfileOption("5.15.197-android13-8-34343818-abS916BXXSAGZK4", "S23 FE", "SM-S916B", "Android 17 (One UI 9.0)", "[5.15.197-android13-8-34343818-abS916BXXSAGZK4]", false, true),
             ProfileOption("6.12.58-android16-6-pd9efb97-abogkiF971BXXS4AZK5-4k", "Z Fold", "SM-F971B", "Android 16", "[6.12.58-android16-6-pd9efb97-abogkiF971BXXS4AZK5-4k]", false, true),
             ProfileOption("6.12.69-android16-6-pef2bbf9-abogkiS942BXXU7ZZLF-4k", "S26", "SM-S942B", "Android 17 (One UI 9.5 Beta 3 Hotfix)", "[6.12.69-android16-6-pef2bbf9-abogkiS942BXXU7ZZLF-4k]", false, true),
@@ -1737,6 +1738,7 @@ private fun detectAutoProfile(exploitMode: String): AutoProfileMatch {
         P("6.1.162-android14-11-34343818-abS928BXXS6EZK1", "SM-S928B (S24 Ultra)", null, "S928", false, false),
         P("6.1.162-android14-11-34343818-abS928BXXS6EZL1", "SM-S928B (S24 Ultra)", null, "S928", false, false),
         P("6.1.162-android14-11-34343818-abS928NKSS6EZL2", "SM-S928N (S24 Ultra)", null, "S928", false, false),
+        P("6.1.162-android14-11-34343818-abS928USQS6EZL3", "SM-S928U (S24 Ultra)", null, "S928", true, false),
         P("6.1.162-android14-11-34343818-abS928BXXU6EZIF", "SM-S928B (S24 Ultra)", null, "S928", false, false),
         P("6.6.127-android15-8-abA566BXXUEDZJ1-4k", "SM-A566B (A56)", null, "A566", true, false),
         P("6.6.127-android15-8-abA566BXXSGDZL1-4k", "SM-A566B (A56)", null, "A566", false, false),
