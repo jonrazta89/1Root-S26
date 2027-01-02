@@ -124,9 +124,9 @@ static const struct cve98260_profile cve98260_profiles[] = {
     },
     {
         /*
-         * SM-F971B / F971BXXS5AZL5 6.12.58
+         * SM-A376B / A376BXXS8BZL5 6.1.162
          *
-         * 6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k
+         * 6.1.162-android14-11-p3cde1d4-abogkiA376BXXS8BZL5-4k
          *
          * Derived by tools/port/port.py from boot_b.img:
          *   timer  BL at 0xffffffc08051fd30 -> kmem_cache_alloc_noprof (return 0xffffffc08051fd34)
@@ -137,8 +137,8 @@ static const struct cve98260_profile cve98260_profiles[] = {
          * Set verified = 1 only after a device run reaches 0xffffffc08051fd34
          * KSU_CHAIN_OK with su -c id; see docs/porting.md.
          */
-        "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
-        "SM-F971B / F971BXXS5AZL5 6.12.58",
+        "6.1.162-android14-11-p3cde1d4-abogkiA376BXXS8BZL5-4k",
+        "SM-A376B / A376BXXS8BZL5 6.1.162",
         0,
         0, 0, 0, 0,
         0xffffffc08051fd34ULL, 0x11fd34ULL,
@@ -156,7 +156,7 @@ static const struct cve98260_profile cve98260_profiles[] = {
         /*
          * SM-F971U / F971USQS5AZL7 6.12.58
          */
-        "6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k",
+        "-p3cde1d4-abogkiF971USQS5AZL7-4k",
         "SM-F971U / F971USQS5AZL7 6.12.58",
         0,
         0, 0, 0, 0,
