@@ -8,8 +8,8 @@ export TMPDIR="$D"
 
 # Generated files must stay readable for the cred-changed child.
 umask 022
-# Zero the victim cred uid/gid fields; the cap-only path has no CAP_SETUID.
-export CAPONLY=0
+# Default to the known-good cap-only path; uid/gid zeroing can stall or crash.
+export CAPONLY=1
 
 log() { echo "$*"; }
 
